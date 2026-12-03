@@ -237,7 +237,29 @@ footer{text-align:center;padding:30px 10px;font-size:.8rem;color:#a0939a}
 #marco.foto-horizontal .d-hora,#marco.foto-horizontal .d-peso{left:34%}
 #pFoto,#marco .d-hora,#marco .d-peso{transition:left .25s ease,width .25s ease}
 
-</style>
+  /* Distribución independiente del cuadrito mediano, según referencia visual. */
+  #marco.mediano .t{left:20%;right:20%}
+  #marco.mediano .t-nombre{top:2%}
+  #marco.mediano .t-apellido{top:12%}
+  #marco.mediano .t-dia{top:18.5%}
+  #marco.mediano .t-fecha{top:23.5%}
+  #marco.mediano .t-lugar{top:32%}
+  #marco.mediano .d-hora{left:35%;top:42%}
+  #marco.mediano .d-talla{left:71%;top:42%}
+  #marco.mediano .d-peso{left:35%;top:60%}
+  #marco.mediano .d-rh{left:71%;top:60%}
+  #marco.mediano .dato .ico{width:5.8cqw;height:5.8cqw}
+  #marco.mediano .dato b{font-size:5.4cqw}
+  #marco.mediano .dato small{font-size:3.2cqw}
+  #marco.mediano .t-papas{top:86%;left:4%;right:4%;line-height:1.1}
+  #marco.mediano .mano{left:5%;top:3%;width:14%;height:25%}
+  #marco.mediano .pie{right:1%;top:35%;width:15%;height:30%}
+  #marco.mediano .personaje{right:2%;top:1%;width:19%}
+  #marco.mediano #pFoto{left:2%;top:39%;width:24%;height:42%}
+  #marco.mediano.foto-horizontal #pFoto{left:1%;width:30%;height:42%}
+  #marco.mediano.foto-horizontal .d-hora,#marco.mediano.foto-horizontal .d-peso{left:36%}
+  #marco.mediano #recuerdos{display:none}
+  </style>
 </head>
 <body>
 <header>
@@ -309,10 +331,13 @@ footer{text-align:center;padding:30px 10px;font-size:.8rem;color:#a0939a}
       </div></div>
     <div class="paso"><h2><span class="num">4</span> Color de las letras</h2><p>Las letras e iconos van en relieve con este color.</p><div class="colores" id="colores"></div></div>
     <div class="paso"><h2><span class="num">5</span> Elige el marco</h2><p>&nbsp;</p><div class="opciones" id="marcos"></div></div>
-    <div class="paso"><h2><span class="num">6</span> Tus recuerdos</h2>
+      <div class="paso"><h2><span class="num">6</span> Elige el tamaño de tu cuadrito</h2>
+        <p>Elige el tamaño que prefieras. Puedes cambiarlo mientras diseñas.</p>
+        <div class="opciones" id="opTamano"></div></div>
+      <div class="paso" id="pasoRecuerdos"><h2><span class="num">7</span> Tus recuerdos</h2>
       <p>Elige los recuerdos que quieres poner. Te entregaremos el cuadrito con el espacio para que puedas pegarlos en tu casa: incluimos el pegante y una guía sencilla. Las imágenes son ilustrativas.</p>
       <div id="listaRec"></div></div>
-    <div class="paso"><h2><span class="num">7</span> Manito y piecito en 3D</h2><p>Reproducimos en relieve la manito y el piecito de tu bebé a partir de una foto.</p>
+    <div class="paso"><h2><span class="num">8</span> Manito y piecito en 3D</h2><p>Reproducimos en relieve la manito y el piecito de tu bebé a partir de una foto.</p>
       <div class="opciones" id="op3d"></div></div>
     <div class="paso ajuste-intermedio">
         <h2>¿Hay algo que quisieras que revisemos o cambiemos? <span class="opcional">Opcional</span></h2>
@@ -320,7 +345,7 @@ footer{text-align:center;padding:30px 10px;font-size:.8rem;color:#a0939a}
         <div class="ajuste-box"><textarea id="ajustes" maxlength="500" placeholder="Ej: quisiera otro personaje, un fondo diferente, cambiar un texto o mover algún recuerdo..."></textarea></div>
         <div class="propuesta-aviso"><strong>💜 No tiene que quedar perfecto ahora.</strong><br>Después de reservar revisaremos estos detalles contigo por Whatsapp y <strong>no produciremos tu cuadrito hasta que hayas aprobado el diseño definitivo.</strong></div>
       </div>
-      <div class="paso"><h2><span class="num">8</span> Fotos</h2><p>Se guardan de forma segura y solo las usamos para preparar tu cuadrito.</p>
+      <div class="paso"><h2><span class="num">9</span> Fotos</h2><p>Se guardan de forma segura y solo las usamos para preparar tu cuadrito.</p>
       <label class="upload" id="up-bebe"><div class="thumb">📷</div><div class="txt"><b>Foto de tu bebé</b><span class="estado">Toca para subir la foto</span></div><input type="file" accept="image/*"></label>
       <div id="fotos3d">
         <div class="foto3d">
@@ -333,7 +358,7 @@ footer{text-align:center;padding:30px 10px;font-size:.8rem;color:#a0939a}
         </div>
         <div class="info">También sirven fotos antiguas, si se ven nítidas.</div>
       </div></div>
-    <div class="paso"><h2><span class="num">9</span> Datos de envío</h2><p>Completa estos datos para registrar la reserva y preparar el envío de tu cuadrito.</p>
+    <div class="paso"><h2><span class="num">10</span> Datos de envío</h2><p>Completa estos datos para registrar la reserva y preparar el envío de tu cuadrito.</p>
       <div class="grid">
         <div class="full"><label>Nombre completo</label><input id="cliente" autocomplete="name"></div>
         <div><label>Celular</label><input id="celular" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ej: 300 123 4567"></div>
@@ -421,7 +446,7 @@ const CONFIG = {
     tabla:   "pedidos"
   },
 
-  precios: { con3d:290000, sin3d:190000 },
+  precios: { grande:{con3d:390000,sin3d:290000}, mediano:{con3d:290000,sin3d:190000} },
   /* Un link de Mercado Pago por cada precio */
   mercadoPago: { reserva:"https://mpago.li/1H9zVzU", con3d:"https://mpago.li/179R8yb", sin3d:"https://mpago.li/1aGWZEW" },
 
@@ -499,7 +524,7 @@ const $=id=>document.getElementById(id);
 const fmt=n=>"$"+n.toLocaleString("es-CO");
 const MESES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 const DIAS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
-const st={animal:CONFIG.animales[0],fondo:CONFIG.fondos[0],fondoColor:CONFIG.coloresFondo[1],color:null,marco:CONFIG.marcos[0],con3d:true,rec:{}};
+const st={animal:CONFIG.animales[0],fondo:CONFIG.fondos[0],fondoColor:CONFIG.coloresFondo[1],color:null,marco:CONFIG.marcos[0],tamano:"grande",con3d:true,rec:{}};
 const CODIGO="FR-"+Date.now().toString(36).slice(-5).toUpperCase()+Math.random().toString(36).slice(2,4).toUpperCase();
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ver=src=>src?src+(src.includes("?")?"&":"?")+"v="+VERSION_IMG:src;
@@ -596,20 +621,35 @@ function pintarFondo(){
 }
 const textoFondo=()=>st.fondo.solido?`Un solo color (${st.fondoColor.nombre} ${st.fondoColor.hex.toUpperCase()})`:st.fondo.nombre;
 
-/* --- 3D opcional --- */
+/* --- Tamaño y réplicas: dos elecciones independientes --- */
+const TAMANOS={grande:{nombre:"Cuadrito grande",ancho:41,alto:31},mediano:{nombre:"Cuadrito mediano",ancho:27,alto:22}};
+function pintarTamano(){
+  const c=$("opTamano");c.innerHTML="";
+  Object.entries(TAMANOS).forEach(([id,t])=>{
+    const d=document.createElement("div");
+    d.className="op"+(st.tamano===id?" sel":"");
+    d.innerHTML=`<b>${t.nombre}</b><small>${t.ancho} × ${t.alto} cm</small><small style="display:block;margin-top:5px">${id==="grande"?"Espacio para tus recuerdos":"Diseño compacto sin recuerdos físicos"}</small>`;
+    d.onclick=()=>{st.tamano=id;pintarTamano();pintar3D();actualizar();};
+    c.appendChild(d);
+  });
+  $("pasoRecuerdos").style.display=st.tamano==="mediano"?"none":"";
+  $("medidaAncho").textContent=TAMANOS[st.tamano].ancho+" cm";
+  $("medidaAlto").textContent=TAMANOS[st.tamano].alto+" cm";
+  $("marco").classList.toggle("mediano",st.tamano==="mediano");
+}
 function pintar3D(){
   const c=$("op3d");c.innerHTML="";
-  [{v:true, t:"Con manito y piecito en 3D", s:"El recuerdo completo ", medida:"41 x 31 cm", badge:"Recomendado", p:CONFIG.precios.con3d},
-   {v:false,t:"Sin 3D",                     s:"Solo el diseño del cuadro ", medida:"27 x 22 cm", p:CONFIG.precios.sin3d}]
-  .forEach(o=>{const d=document.createElement("div");d.className="op"+(st.con3d===o.v?" sel":"");
-    d.innerHTML=`${o.badge?`<span class="badge">${o.badge}</span>`:""}<b>${o.t}</b>
-<small>${o.s}</small>
-<small style="display:block;margin-top:4px;"><strong>Medida: ${o.medida}</strong></small><div class="precio">${fmt(o.p)}</div>`;
-    d.onclick=()=>{st.con3d=o.v;pintar3D();actualizar();};c.appendChild(d);});
-  $("medidaAncho").textContent=st.con3d?"41 cm":"27 cm";
-  $("medidaAlto").textContent=st.con3d?"31 cm":"22 cm";
+  [{v:true,t:"Con manito y piecito en 3D",s:"Réplicas en relieve a partir de tus fotos",badge:"Recomendado"},
+   {v:false,t:"Sin réplicas 3D",s:"Solo el diseño personalizado"}]
+  .forEach(o=>{
+    const d=document.createElement("div");d.className="op"+(st.con3d===o.v?" sel":"");
+    const precio=CONFIG.precios[st.tamano][o.v?"con3d":"sin3d"];
+    d.innerHTML=`${o.badge?`<span class="badge">${o.badge}</span>`:""}<b>${o.t}</b><small>${o.s}</small><div class="precio">${fmt(precio)}</div>`;
+    d.onclick=()=>{st.con3d=o.v;pintar3D();actualizar();};c.appendChild(d);
+  });
   $("fotos3d").style.display=st.con3d?"":"none";
   $("lienzo").classList.toggle("sin3d",!st.con3d);
+  pintarTamano();
 }
 
 /* --- recuerdos: se reparten solos --- */
@@ -636,7 +676,7 @@ function pintarListaRec(){
 }
 function pintarRecuerdos(){
   const cont=$("recuerdos");cont.innerHTML="";
-  const activos=CONFIG.recuerdos.filter(r=>st.rec[r.id]);
+  const activos=st.tamano==="mediano"?[]:CONFIG.recuerdos.filter(r=>st.rec[r.id]);
   if(!activos.length) return;
   const F=CONFIG.franjaRecuerdos, espacio=(100-F.izq-F.der)/activos.length;
   activos.forEach((r,i)=>{
@@ -655,8 +695,8 @@ function ajustar(el,base,largo,min){
   el.style.fontSize=f+"cqw";
 }
 
-const total=()=>st.con3d?CONFIG.precios.con3d:CONFIG.precios.sin3d;
-function textoRec(){const l=CONFIG.recuerdos.filter(r=>st.rec[r.id]).map(r=>st.rec[r.id].variante?`${r.nombre} (${st.rec[r.id].variante.nombre})`:r.nombre);return l.length?l.join(", "):"Ninguno";}
+const total=()=>CONFIG.precios[st.tamano][st.con3d?"con3d":"sin3d"];
+function textoRec(){if(st.tamano==="mediano")return "No aplica (cuadrito mediano)";const l=CONFIG.recuerdos.filter(r=>st.rec[r.id]).map(r=>st.rec[r.id].variante?`${r.nombre} (${st.rec[r.id].variante.nombre})`:r.nombre);return l.length?l.join(", "):"Ninguno";}
 
 /* --- actualización general --- */
 let animalPintado=null;
@@ -664,12 +704,12 @@ function actualizar(){
   document.documentElement.style.setProperty("--acento",st.color.hex);
   pintarFondo();pintarRecuerdos();
   if(animalPintado!==st.animal){$("personaje").innerHTML=imgOr(st.animal.img,st.animal.emoji);animalPintado=st.animal;}
-  $("pNombre").textContent=v("nombre")||"Tu bebé";            ajustar($("pNombre"),8,13,5);
-  $("pApellido").textContent=v("apellido")||"Apellidos";      ajustar($("pApellido"),4.2,21,2.8);
+  $("pNombre").textContent=v("nombre")||"Tu bebé";            ajustar($("pNombre"),st.tamano==="mediano"?9:8,st.tamano==="mediano"?15:13,5);
+  $("pApellido").textContent=v("apellido")||"Apellidos";      ajustar($("pApellido"),st.tamano==="mediano"?4.6:4.2,21,2.8);
   if(v("fecha")){const[a,m,d]=v("fecha").split("-").map(Number);const dt=new Date(a,m-1,d);
     $("pDia").textContent="Nací el "+DIAS[dt.getDay()];$("pFecha").textContent=`${d} de ${MESES[m-1]} de ${a}`;}
   else{$("pDia").textContent="Nací el ...";$("pFecha").textContent="dd de mes de aaaa";}
-  ajustar($("pFecha"),5,22,3.6);
+  ajustar($("pFecha"),st.tamano==="mediano"?5.8:5,22,3.6);
   $("pLugar").textContent=v("lugar")?"En "+v("lugar").replace(/^en\s+/i,""):"En la clínica ...";
   ajustar($("pLugar"),3.5,29,2.4);
   if(v("hora")){let[h,mi]=v("hora").split(":").map(Number);$("pHora").textContent=`${h%12||12}:${String(mi).padStart(2,"0")}`;$("pAmPm").textContent=h>=12?"pm":"am";}
@@ -682,7 +722,7 @@ function actualizar(){
   $("pPapas").innerHTML=modo==="mama"?`Mi mamá es <span class="relieve">${ma}</span>`
     :modo==="papitos"?`Mis papitos son <span class="relieve">${ma} y ${pa}</span>`
     :`Mi mamá es <span class="relieve">${ma}</span> &nbsp; Mi papá es <span class="relieve">${pa}</span>`;
-  ajustar($("pPapas"),3.9,38,2.8);
+  ajustar($("pPapas"),st.tamano==="mediano"?4.8:3.9,st.tamano==="mediano"?34:38,2.8);
   $("totalPedido").textContent=fmt(total());
   $("saldoPedido").textContent=fmt(total()-50000);
   /* Los botones de reserva conservan su texto; el saldo ya se muestra arriba. */
@@ -932,7 +972,7 @@ function datosPedido(estado){
     datos:{ nombre:v("nombre"), apellidos:v("apellido"), fecha:v("fecha"), dia:$("pDia").textContent,
             hora:v("hora"), lugar:v("lugar"), peso:v("peso"), talla:v("talla"), rh:v("rh"),
             papas:$("pPapas").textContent, personaje:st.animal.nombre, fondo:textoFondo(),
-            color_letras:st.color.id, marco:st.marco.nombre, recuerdos:textoRec(), ajustes_solicitados:v("ajustes"), reserva:50000, saldo:total()-50000, modalidad:"Reserva, aprobación del diseño definitivo y saldo antes del despacho" },
+            color_letras:st.color.id, marco:st.marco.nombre, tamano:st.tamano, medidas:`${TAMANOS[st.tamano].ancho} x ${TAMANOS[st.tamano].alto} cm`, recuerdos:textoRec(), ajustes_solicitados:v("ajustes"), reserva:50000, saldo:total()-50000, modalidad:"Reserva, aprobación del diseño definitivo y saldo antes del despacho" },
     fotos:Object.fromEntries(Object.entries(fotos).filter(([k,f])=>f.ruta&&(k==="bebe"||k==="diseno"||st.con3d)).map(([k,f])=>[k,f.ruta]))
   };
 }
@@ -1033,7 +1073,7 @@ $("btnWaSalida").onclick=async e=>{e.preventDefault();metaEvent("track","Contact
   await subirDiseno(); guardarPedido("consulta whatsapp");
   if(w) w.location.href=urlWA(mensajeWA()); else location.href=urlWA(mensajeWA()); cerrarSalida();};
 $("linkOtro").onclick=e=>{e.preventDefault();metaEvent("track","Contact",{contact_method:"whatsapp_special_character",content_name:"Familia Real"});window.open(urlWA("¡Hola! Quiero un cuadro con un personaje especial 💕"),"_blank");};
-$("waFloat").onclick=e=>{e.preventDefault();metaEvent("track","Contact",{contact_method:"whatsapp_floating",content_name:"Familia Real"});const nombre=v("nombre")||"mi bebé";const texto=`¡Hola Familia Real! Estoy diseñando el cuadro de ${nombre} y tengo una duda 💕\n• Código: ${CODIGO}\n• Personaje: ${st.animal.nombre}\n• Fondo: ${textoFondo()}\n• Manito y piecito 3D: ${st.con3d?"Sí":"No"}`;window.open(urlWA(texto),"_blank");};
+$("waFloat").onclick=e=>{e.preventDefault();metaEvent("track","Contact",{contact_method:"whatsapp_floating",content_name:"Familia Real"});const nombre=v("nombre")||"mi bebé";const texto=`¡Hola Familia Real! Estoy diseñando el cuadro de ${nombre} y tengo una duda 💕\n• Código: ${CODIGO}\n• Personaje: ${st.animal.nombre}\n• Fondo: ${textoFondo()}\n• Tamaño: ${TAMANOS[st.tamano].ancho} x ${TAMANOS[st.tamano].alto} cm\n• Manito y piecito 3D: ${st.con3d?"Sí":"No"}`;window.open(urlWA(texto),"_blank");};
 
 /* --- guía de fotos --- */
 let inputPendienteGuia=null;
