@@ -797,6 +797,8 @@ function revisarFotosFunnel(){
 }
 setTimeout(()=>funnelEvento("configurador_iniciado",{origen:document.referrer||"directo"}),700);
 
+/* Prueba aislada: no activar Brevo automáticamente con datos reales. */
+window.FR_PRUEBA_BREVO_ACTIVA=false;
 /* ===== BREVO: RECUPERACION DE DISEÑO =====
    No bloquea el diseñador. A diferencia de la versión anterior, NO exige que
    fotos.bebe exista para crear el contacto: email + nombre mamá + nombre bebé bastan. */
@@ -810,6 +812,21 @@ function payloadBrevo(estado="diseno_preparado"){
 }
 async function enviarBrevoAhora(estado="diseno_preparado",forzar=false){
   const payload=payloadBrevo(estado);if(!payload)return {ok:false,motivo:"faltan_datos"};
+  if(!window.FR_PRUEBA_BREVO_ACTIVA)return {ok:false,motivo:"brevo_desactivado_en_prueba"};
+  // Solo enviar enlace si Supabase confirma que el diseño ya se guardó.
+  if(recoveryEndpointActivo && sbListo()){
+    try{
+      const snap=recoverySnapshot();
+      const guardado=await fetch(`${SB.url}/functions/v1/recuperar-familia-real`,{
+        method:"POST",headers:{apikey:SB.anonKey,"Content-Type":"application/json"},
+        body:JSON.stringify({accion:"guardar",token:RECOVERY_TOKEN,snapshot:snap})});
+      if(guardado.ok){
+        const enlace=new URL("prueba-recuperacion-v4.html",location.href);
+        enlace.searchParams.set("recuperar",RECOVERY_TOKEN);
+        payload.enlace_recuperacion=enlace.href;
+      }else console.warn("Brevo: no se agregó enlace porque falló el guardado",guardado.status);
+    }catch(e){console.warn("Brevo: no se agregó enlace porque falló el guardado",e);}
+  }
   const firma=JSON.stringify(payload);if(!forzar&&firma===brevoUltimaFirma)return {ok:true,motivo:"sin_cambios"};
   try{
     const r=await fetch(`${SB.url}/functions/v1/brevo-familia-real`,{
@@ -1276,6 +1293,22 @@ function mostrarPruebaPNG(){
     }catch(e){status.textContent="Error: "+(e.message||String(e));}
   });
 }
+function mostrarPruebaBrevo(){
+  const box=document.createElement("div");
+  box.style.cssText="position:fixed;bottom:70px;right:14px;z-index:99998;background:white;border:2px solid #6d4480;border-radius:12px;padding:10px;max-width:260px;font:13px Arial";
+  box.innerHTML='<strong>Prueba Brevo (solo correo propio)</strong><p>Comprueba que el enlace se guarde en tu contacto. Puede activar la automatización existente.</p><button type="button" id="frBrevoTest" style="background:#6d4480;color:white;padding:8px;border:0;border-radius:7px">Enviar contacto de prueba</button><p id="frBrevoTestStatus"></p>';
+  document.body.appendChild(box);
+  box.querySelector("button").onclick=async()=>{
+    const status=document.getElementById("frBrevoTestStatus");
+    if(!confirm("¿Confirmas que el correo escrito es TUYO y aceptas que puede activar los correos actuales de Brevo?"))return;
+    window.FR_PRUEBA_BREVO_ACTIVA=true;
+    try{
+      status.textContent="Enviando...";
+      const r=await enviarBrevoAhora("diseno_preparado",true);
+      status.textContent=r.ok?"Contacto enviado. Revisa ENLACE_FR en Brevo.":"No se pudo enviar. Revisa consola y configuración.";
+    }finally{window.FR_PRUEBA_BREVO_ACTIVA=false;}
+  };
+}
 /* init */
 st.color=CONFIG.colores.find(c=>c.id===st.animal.color);
 $("pMano").innerHTML=imgOr(CONFIG.mano,'<div class="ph3d"></div>');
@@ -1292,6 +1325,7 @@ opciones($("marcos"),CONFIG.marcos,"marco",m=>`<span class="muestra" style="back
 pintarMarco();pintar3D();pintarListaRec();actualizar();
 iniciarRecuperacion().then(mostrarHerramientaRecuperacion);
 mostrarPruebaPNG();
+mostrarPruebaBrevo();
 </script>
 </body>
 </html>
