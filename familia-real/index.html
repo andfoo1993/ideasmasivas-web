@@ -636,7 +636,7 @@ function pintarTamano(){
   Object.entries(TAMANOS).forEach(([id,t])=>{
     const d=document.createElement("div");
     d.className="op"+(st.tamano===id?" sel":"");
-    d.innerHTML=`<b>${t.nombre}</b><small>${t.ancho} × ${t.alto} cm</small><small style="display:block;margin-top:5px">${id==="grande"?"Espacio para tus recuerdos":"Diseño compacto sin recuerdos físicos"}</small>`;
+    d.innerHTML=`<b>${t.nombre}</b><small>${t.ancho} × ${t.alto} cm</small><small style="display:block;margin-top:5px">${id==="grande"?"Más espacio para tus recuerdos":"Diseño compacto. NO INCLUYE ESPACIO PARA RECUERDOS (Manilla, Ombligo o Cordón)"}</small>`;
     d.onclick=()=>{st.tamano=id;pintarTamano();pintar3D();actualizar();};
     c.appendChild(d);
   });
