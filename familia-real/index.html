@@ -5,6 +5,7 @@
 <!-- Hace que las imágenes carguen aunque abran la página sin "/" al final -->
 <base href="/familia-real/">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin">
 <title>Familia Real · Diseña el cuadro de tu bebé</title>
 <link href="https://fonts.googleapis.com/css2?family=Lily+Script+One&family=Dancing+Script:wght@400;500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
@@ -533,7 +534,18 @@ const fmt=n=>"$"+n.toLocaleString("es-CO");
 const MESES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 const DIAS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
 const st={animal:CONFIG.animales[0],fondo:CONFIG.fondos[0],fondoColor:CONFIG.coloresFondo[1],color:null,marco:CONFIG.marcos[0],tamano:"grande",con3d:true,rec:{}};
-const CODIGO="FR-"+Date.now().toString(36).slice(-5).toUpperCase()+Math.random().toString(36).slice(2,4).toUpperCase();
+/* Código persistente para no fragmentar una personalización al recargar. */
+const RECOVERY_KEY="fr_recuperacion_v1";
+const RECOVERY_FIELDS=["nombre","apellido","fecha","hora","lugar","peso","talla","rh","modoPapas","mama","papa","ajustes","cliente","celular","email","direccion","ciudad"];
+const RECOVERY_QUERY=new URLSearchParams(location.search);
+const RECOVERY_REMOTE_TOKEN=RECOVERY_QUERY.get("recuperar")||"";
+function tokenSeguro(){const b=new Uint8Array(32);crypto.getRandomValues(b);return Array.from(b,x=>x.toString(16).padStart(2,"0")).join("");}
+let recoveryLocal=null;
+try{recoveryLocal=JSON.parse(localStorage.getItem(RECOVERY_KEY)||"null");}catch(e){}
+const RECOVERY_TOKEN=RECOVERY_REMOTE_TOKEN||((recoveryLocal&&recoveryLocal.token)||tokenSeguro());
+const CODIGO=(RECOVERY_REMOTE_TOKEN?null:recoveryLocal?.codigo)||("FR-"+Date.now().toString(36).slice(-5).toUpperCase()+Math.random().toString(36).slice(2,4).toUpperCase());
+let codigoActual=CODIGO;
+
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ver=src=>src?src+(src.includes("?")?"&":"?")+"v="+VERSION_IMG:src;
 const v=id=>{const el=$(id);return el&&"value" in el?String(el.value).trim():"";};
@@ -709,6 +721,7 @@ function textoRec(){if(st.tamano==="mediano")return "No aplica (cuadrito mediano
 /* --- actualización general --- */
 let animalPintado=null;
 function actualizar(){
+  programarGuardado();
   document.documentElement.style.setProperty("--acento",st.color.hex);
   document.documentElement.classList.toggle("dorado-espejo",st.color.id==="dorado");
   document.documentElement.classList.toggle("plateado-espejo",st.color.id==="plateado");
@@ -754,7 +767,7 @@ function funnelEvento(evento,detalle={}){
     if(unica&&FUNNEL_SENT.has(evento))return Promise.resolve(true);
     if(unica)FUNNEL_SENT.add(evento);
     const payload={
-      codigo:CODIGO,
+      codigo:codigoActual,
       evento,
       con_3d:!!st.con3d,
       valor:typeof total==="function"?total():null,
@@ -793,10 +806,26 @@ const primerNombre=nombreCompleto=>(nombreCompleto||"").trim().split(/\s+/)[0]||
 function payloadBrevo(estado="diseno_preparado"){
   const email=v("email").toLowerCase(),nombreCompleto=v("cliente"),bebe=v("nombre");
   if(!email||!/^\S+@\S+\.\S+$/.test(email)||!nombreCompleto||!bebe)return null;
-  return {email,nombre:nombreCompleto,firstname:primerNombre(nombreCompleto),bebe,codigo:CODIGO,con_3d:!!st.con3d,precio:total(),saldo:total()-50000,estado};
+  return {email,nombre:nombreCompleto,firstname:primerNombre(nombreCompleto),bebe,codigo:codigoActual,con_3d:!!st.con3d,precio:total(),saldo:total()-50000,estado};
 }
 async function enviarBrevoAhora(estado="diseno_preparado",forzar=false){
   const payload=payloadBrevo(estado);if(!payload)return {ok:false,motivo:"faltan_datos"};
+  // Solo enviar enlace si Supabase confirma que el diseño ya se guardó.
+  // Esperar la inicialización para evitar enviar contactos sin enlace por una carrera de carga.
+  if(window.frRecuperacionLista)await window.frRecuperacionLista;
+  if(recoveryEndpointActivo && sbListo()){
+    try{
+      const snap=recoverySnapshot();
+      const guardado=await fetch(`${SB.url}/functions/v1/recuperar-familia-real`,{
+        method:"POST",headers:{apikey:SB.anonKey,"Content-Type":"application/json"},
+        body:JSON.stringify({accion:"guardar",token:RECOVERY_TOKEN,snapshot:snap})});
+      if(guardado.ok){
+        const enlace=new URL("index.html",location.href);
+        enlace.searchParams.set("recuperar",RECOVERY_TOKEN);
+        payload.enlace_recuperacion=enlace.href;
+      }else console.warn("Brevo: no se agregó enlace porque falló el guardado",guardado.status);
+    }catch(e){console.warn("Brevo: no se agregó enlace porque falló el guardado",e);}
+  }
   const firma=JSON.stringify(payload);if(!forzar&&firma===brevoUltimaFirma)return {ok:true,motivo:"sin_cambios"};
   try{
     const r=await fetch(`${SB.url}/functions/v1/brevo-familia-real`,{
@@ -838,7 +867,7 @@ async function reducir(file){
   }
 }
 async function subirBlob(blob,nombre,tipo){
-  const ruta=`${CODIGO}/${nombre}`;
+  const ruta=`${codigoActual}/${nombre}`;
   const r=await fetch(`${SB.url}/storage/v1/object/${SB.bucket}/${ruta}`,{method:"POST",headers:sbHeaders({"Content-Type":tipo}),body:blob});
   if(!r.ok) throw new Error(`(${r.status}) ${await r.text()}`);
   return ruta;
@@ -871,7 +900,7 @@ function prepararUpload(clave){
       }
       est.textContent="Subiendo…";
       const p=subir(clave,f).then(ruta=>{
-        fotos[clave]={estado:"ok",ruta,dataUrl};box.className="upload ok";est.textContent="✓ Guardada (toca para cambiarla)";revisarFotosFunnel();sincronizarBrevo("diseno_preparado");
+        fotos[clave]={estado:"ok",ruta,dataUrl};box.className="upload ok";est.textContent="✓ Guardada (toca para cambiarla)";revisarFotosFunnel();programarGuardado();sincronizarBrevo("diseno_preparado");
         metaOnce("first_photo_uploaded","trackCustom","PhotoUploaded",{photo_type:clave,content_name:"Familia Real"});
       }).catch(err=>{throw err;});
       fotos[clave]={estado:"subiendo",promesa:p,dataUrl};
@@ -913,62 +942,60 @@ async function cargarFuentes(){
   return fuentesCSS;
 }
 async function esperarImagenes(nodo){
-  const imgs=[...nodo.querySelectorAll("img")].filter(img=>img.src&&getComputedStyle(img).display!=="none");
-  await Promise.all(imgs.map(img=>{
-    if(img.complete&&img.naturalWidth>0)return Promise.resolve();
-    return new Promise(resolve=>{
-      let terminado=false;
-      const fin=()=>{if(!terminado){terminado=true;resolve();}};
-      img.addEventListener("load",fin,{once:true});
-      img.addEventListener("error",fin,{once:true});
-      setTimeout(fin,5000);
-    });
-  }));
+  const imgs=[...nodo.querySelectorAll("img")].filter(img=>img.getAttribute("src")&&getComputedStyle(img).display!=="none");
+  await Promise.all(imgs.map(img=>new Promise((resolve,reject)=>{
+    if(img.complete)return img.naturalWidth>0?resolve():reject(new Error("No cargó una imagen del cuadrito: "+(img.id||img.alt||"recurso")));
+    let done=false;
+    const timer=setTimeout(()=>fin(false),10000);
+    function fin(ok){if(done)return;done=true;clearTimeout(timer);img.removeEventListener("load",onload);img.removeEventListener("error",onerror);ok?resolve():reject(new Error("No cargó una imagen del cuadrito: "+(img.id||img.alt||"recurso")));}
+    function onload(){fin(img.naturalWidth>0)}function onerror(){fin(false)}
+    img.addEventListener("load",onload);img.addEventListener("error",onerror);
+  })));
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
 }
-
-async function subirDiseno(){
-  if(!sbListo()){
-    fotos.diseno={estado:"error",error:"Supabase no está configurado."};
-    return null;
-  }
-  if(!window.htmlToImage){
-    fotos.diseno={estado:"error",error:"No cargó la herramienta para crear la imagen."};
-    return null;
-  }
+async function comprobarPNG(blob){
+  if(!blob||blob.size<2500)throw new Error("La captura está vacía o es demasiado pequeña.");
+  const bmp=await createImageBitmap(blob);
   try{
-    console.log("1. Iniciando captura del diseño");
+    if(bmp.width<350||bmp.height<350)throw new Error("La imagen generada tiene dimensiones insuficientes.");
+    const canvas=document.createElement("canvas");canvas.width=32;canvas.height=32;
+    const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(bmp,0,0,32,32);
+    const d=ctx.getImageData(0,0,32,32).data;
+    let min=255,max=0;
+    for(let i=0;i<d.length;i+=4){const v=(d[i]+d[i+1]+d[i+2])/3;min=Math.min(min,v);max=Math.max(max,v);}
+    if(max-min<8)throw new Error("La imagen parece uniforme y puede estar vacía.");
+  }finally{bmp.close();}
+}
+async function generarPNGValidado(){
+  if(!window.htmlToImage)throw new Error("No cargó la herramienta para crear la imagen.");
+  const nodo=$("marco");if(!nodo)throw new Error("No se encontró el cuadrito.");
+  const medidas=[...nodo.querySelectorAll(".medida")];
+  try{
     await document.fonts.ready;
-    const nodo=$("marco");
-    const medidas=[...nodo.querySelectorAll(".medida")];
-    medidas.forEach(m=>m.dataset.prevDisplay=m.style.display||"");
-    medidas.forEach(m=>m.style.display="none");
-    if(!nodo)throw new Error("No se encontró el cuadro para generar la imagen.");
     await esperarImagenes(nodo);
-    const fotoBebe=$("pFotoImg");
-    if(fotoBebe&&fotoBebe.dataset.captureSrc&&fotoBebe.src!==fotoBebe.dataset.captureSrc){
-      fotoBebe.src=fotoBebe.dataset.captureSrc;
-      await esperarImagenes(nodo);
-    }
-    if(fotoBebe&&fotoBebe.src&&(!fotoBebe.complete||fotoBebe.naturalWidth===0))
-      throw new Error("La foto del bebé todavía no está lista para la captura.");
-    if(fotoBebe&&fotoBebe.src&&fotoBebe.src.startsWith("blob:"))
-      throw new Error("La foto del bebé quedó en una URL temporal y no puede capturarse.");
+    const foto=$("pFotoImg");
+    if(fotos.bebe?.estado==="ok"&&(!foto||!foto.complete||!foto.naturalWidth))throw new Error("La fotografía del bebé no está lista.");
+    // La imagen debe capturarse desde el DOM que ve la clienta; no sustituir la URL por una diferente.
+    medidas.forEach(m=>{m.dataset.prevDisplay=m.style.display||"";m.style.display="none";});
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     const fontCSS=await cargarFuentes();
     const blob=await Promise.race([
       htmlToImage.toBlob(nodo,{pixelRatio:2,fontEmbedCSS:fontCSS,skipFonts:false,cacheBust:true,backgroundColor:"#f0f3f6"}),
-      new Promise((_,reject)=>setTimeout(()=>reject(new Error("La captura tardó más de 20 segundos")),20000))
+      new Promise((_,reject)=>setTimeout(()=>reject(new Error("La captura superó 20 segundos.")),20000))
     ]);
-    if(!blob)throw new Error("La herramienta devolvió una imagen vacía.");
+    await comprobarPNG(blob);
+    return blob;
+  }finally{medidas.forEach(m=>m.style.display=m.dataset.prevDisplay||"");}
+}
+async function subirDiseno(){
+  if(!sbListo()){fotos.diseno={estado:"error",error:"Supabase no está configurado."};return null;}
+  try{
+    const blob=await generarPNGValidado();
     const ruta=await subirBlob(blob,`diseno-${Date.now()}.png`,"image/png");
-    medidas.forEach(m=>m.style.display=m.dataset.prevDisplay||"");
-    fotos.diseno={estado:"ok",ruta};
-    return ruta;
+    fotos.diseno={estado:"ok",ruta};return ruta;
   }catch(e){
-    const detalle=e?.message||e?.type||e?.target?.src||String(e);
-    console.error("ERROR CAPTURANDO EL DISEÑO:",detalle,e);
-    fotos.diseno={estado:"error",error:detalle};
-    return null;
+    const detalle=e?.message||String(e);console.error("ERROR CAPTURANDO EL DISEÑO",e);
+    fotos.diseno={estado:"error",error:detalle};return null;
   }
 }
 /* se preparan las fuentes en segundo plano apenas carga la página */
@@ -977,7 +1004,7 @@ setTimeout(cargarFuentes,1500);
 /* ===== GUARDAR EL PEDIDO (todo esto te llega a ti, no se muestra a la clienta) ===== */
 function datosPedido(estado){
   return {
-    codigo:CODIGO, estado, cliente:v("cliente"), telefono:v("celular"), email:v("email"),
+    codigo:codigoActual, estado, cliente:v("cliente"), telefono:v("celular"), email:v("email"),
     direccion:v("direccion"), ciudad:v("ciudad"), con_3d:st.con3d, total:total(), pago:"Reserva $50.000",
     datos:{ nombre:v("nombre"), apellidos:v("apellido"), fecha:v("fecha"), dia:$("pDia").textContent,
             hora:v("hora"), lugar:v("lugar"), peso:v("peso"), talla:v("talla"), rh:v("rh"),
@@ -1038,13 +1065,35 @@ $("btnPagar").onclick=async e=>{
 };
 /* ===== VENTANA AL INTENTAR SALIR (con opción de WhatsApp) ===== */
 const urlWA=t=>`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(t)}`;
-function mensajeWA(){
-  return `¡Hola Familia Real! Estoy diseñando el cuadro de mi bebé y tengo una duda 💕
-• Código: ${CODIGO}
-• Bebé: ${v("nombre")||"(sin nombre aún)"} ${v("apellido")}
-• Personaje: ${st.animal.nombre} | Fondo: ${textoFondo()}
-• Manito y piecito 3D: ${st.con3d?"Sí":"No"}`;
+/* Guarda el estado antes de compartir un enlace privado de recuperación. */
+async function enlaceConsultaWA(){
+  try{
+    if(window.frRecuperacionLista)await window.frRecuperacionLista;
+    if(!recoveryEndpointActivo||!sbListo())return "";
+    const snap=recoverySnapshot();
+    const r=await fetch(`${SB.url}/functions/v1/recuperar-familia-real`,{
+      method:"POST",headers:{apikey:SB.anonKey,"Content-Type":"application/json"},
+      body:JSON.stringify({accion:"guardar",token:RECOVERY_TOKEN,snapshot:snap})
+    });
+    if(!r.ok)throw new Error("No se pudo guardar la personalización: "+r.status);
+    try{localStorage.setItem(RECOVERY_KEY,JSON.stringify(snap));}catch(_){}
+    const u=new URL("index.html",location.href);
+    u.searchParams.set("recuperar",RECOVERY_TOKEN);
+    return u.href;
+  }catch(e){console.warn("WhatsApp: enlace de diseño no disponible",e);return "";}
 }
+async function abrirConsultaWA(texto,ventana){
+  const enlace=await enlaceConsultaWA();
+  const mensaje=texto+(enlace?`\n\n🔗 Enlace privado para ver mi cuadrito:\n${enlace}`:"\n\nNo se pudo generar el enlace del diseño. Por favor, ayúdame con el código indicado.");
+  if(ventana)ventana.location.href=urlWA(mensaje);
+  else location.href=urlWA(mensaje);
+}
+
+function mensajeWA(){
+  return `¡Hola Familia Real! Estoy personalizando el cuadrito de mi bebé y quisiera recibir orientación para continuar 💕
+• Código: ${codigoActual}`;
+}
+
 let interactuo=false, ultimaSalida=0;
 const inicio=Date.now();
 const salidaAbierta=()=>$("modalSalida").classList.contains("on");
@@ -1079,11 +1128,25 @@ addEventListener("popstate",e=>{
 $("salirSalida").onclick=e=>{e.preventDefault();saliendo=true;history.go(-2);};
 $("cerrarSalida").onclick=cerrarSalida;$("seguirSalida").onclick=cerrarSalida;
 $("modalSalida").onclick=e=>{if(e.target===$("modalSalida"))cerrarSalida();};
-$("btnWaSalida").onclick=async e=>{e.preventDefault();metaEvent("track","Contact",{contact_method:"whatsapp_exit",content_name:"Familia Real"});const w=window.open("about:blank","_blank");
-  await subirDiseno(); guardarPedido("consulta whatsapp");
-  if(w) w.location.href=urlWA(mensajeWA()); else location.href=urlWA(mensajeWA()); cerrarSalida();};
-$("linkOtro").onclick=e=>{e.preventDefault();metaEvent("track","Contact",{contact_method:"whatsapp_special_character",content_name:"Familia Real"});window.open(urlWA("¡Hola! Quiero un cuadro con un personaje especial 💕"),"_blank");};
-$("waFloat").onclick=e=>{e.preventDefault();metaEvent("track","Contact",{contact_method:"whatsapp_floating",content_name:"Familia Real"});const nombre=v("nombre")||"mi bebé";const texto=`¡Hola Familia Real! Estoy diseñando el cuadro de ${nombre} y tengo una duda 💕\n• Código: ${CODIGO}\n• Personaje: ${st.animal.nombre}\n• Fondo: ${textoFondo()}\n• Tamaño: ${TAMANOS[st.tamano].ancho} x ${TAMANOS[st.tamano].alto} cm\n• Manito y piecito 3D: ${st.con3d?"Sí":"No"}`;window.open(urlWA(texto),"_blank");};
+$("btnWaSalida").onclick=async e=>{
+  e.preventDefault();metaEvent("track","Contact",{contact_method:"whatsapp_exit",content_name:"Familia Real"});
+  const w=window.open("about:blank","_blank");
+  await abrirConsultaWA(mensajeWA(),w);
+  cerrarSalida();
+};
+$("linkOtro").onclick=async e=>{
+  e.preventDefault();metaEvent("track","Contact",{contact_method:"whatsapp_special_character",content_name:"Familia Real"});
+  const w=window.open("about:blank","_blank");
+  await abrirConsultaWA("¡Hola! Quiero un cuadrito con un personaje especial 💕\n• Código: "+codigoActual,w);
+};
+$("waFloat").onclick=async e=>{
+  e.preventDefault();metaEvent("track","Contact",{contact_method:"whatsapp_floating",content_name:"Familia Real"});
+  const w=window.open("about:blank","_blank");
+  const nombre=v("nombre")||"mi bebé";
+  const texto=`¡Hola Familia Real! Estoy personalizando el cuadrito de ${nombre} y quisiera recibir orientación para continuar 💕
+• Código: ${codigoActual}`;
+  await abrirConsultaWA(texto,w);
+};
 
 /* --- guía de fotos --- */
 let inputPendienteGuia=null;
@@ -1122,6 +1185,103 @@ $("modal").onclick=e=>{if(e.target===$("modal"))cerrarGuia();};
   },true);
 });
 
+/* ===== RECUPERACION V1: respaldo local + endpoint protegido opcional =====
+   El guardado remoto requiere instalar la función y tabla adjuntas.
+   Nunca se usa lectura anónima de la tabla de pedidos ni del bucket. */
+let recoveryTimer=null,recoveryRestaurando=false,recoveryEndpointActivo=false;
+const recoveryInputs=()=>Object.fromEntries(RECOVERY_FIELDS.map(id=>[id,v(id)]));
+function recoverySnapshot(){
+  return {version:1,codigo:codigoActual,token:RECOVERY_TOKEN,actualizado:new Date().toISOString(),
+    campos:recoveryInputs(),elecciones:{animal:st.animal.id,fondo:st.fondo.id,
+      fondoColor:st.fondoColor.hex,color:st.color.id,marco:st.marco.id,tamano:st.tamano,
+      con3d:st.con3d,rec:Object.fromEntries(Object.entries(st.rec).map(([k,r])=>[k,r.variante?.id||true]))},
+    fotos:Object.fromEntries(["bebe","mano","pie"].filter(k=>fotos[k]?.ruta).map(k=>[k,fotos[k].ruta]))};
+}
+function programarGuardado(){
+  if(recoveryRestaurando)return;
+  clearTimeout(recoveryTimer);
+  recoveryTimer=setTimeout(guardarAvance,900);
+}
+async function guardarAvance(){
+  if(recoveryRestaurando)return;
+  const snap=recoverySnapshot();
+  try{localStorage.setItem(RECOVERY_KEY,JSON.stringify(snap));}catch(e){console.warn("No se pudo guardar el avance en este navegador",e);}
+  /* La función remota solo se utiliza cuando ha sido desplegada. */
+  if(!recoveryEndpointActivo||!sbListo())return;
+  try{
+    const r=await fetch(`${SB.url}/functions/v1/recuperar-familia-real`,{
+      method:"POST",headers:{apikey:SB.anonKey,"Content-Type":"application/json"},
+      body:JSON.stringify({accion:"guardar",token:RECOVERY_TOKEN,snapshot:snap})});
+    if(!r.ok)console.warn("Respaldo remoto pendiente",r.status);
+  }catch(e){console.warn("Respaldo remoto sin conexión",e);}
+}
+function elegirPorId(lista,id){return lista.find(x=>x.id===id)||null;}
+async function restaurarSnapshot(snap){
+  if(!snap||snap.version!==1||!snap.campos||!snap.elecciones)return false;
+  recoveryRestaurando=true;
+  try{
+    codigoActual=snap.codigo||codigoActual;
+    for(const [id,value] of Object.entries(snap.campos)){const el=$(id);if(el&&"value" in el)el.value=value||"";}
+    const o=snap.elecciones;
+    st.animal=elegirPorId(CONFIG.animales,o.animal)||st.animal;
+    st.fondo=elegirPorId(CONFIG.fondos,o.fondo)||st.fondo;
+    st.color=elegirPorId(CONFIG.colores,o.color)||st.color;
+    st.marco=elegirPorId(CONFIG.marcos,o.marco)||st.marco;
+    st.fondoColor=CONFIG.coloresFondo.find(x=>x.hex===o.fondoColor)||{nombre:"Personalizado",hex:o.fondoColor||"#ffffff"};
+    st.tamano=o.tamano==="mediano"?"mediano":"grande";st.con3d=!!o.con3d;st.rec={};
+    for(const [id,variant] of Object.entries(o.rec||{})){
+      const r=elegirPorId(CONFIG.recuerdos,id);if(!r)continue;
+      st.rec[id]={variante:r.variantes?(r.variantes.find(x=>x.id===variant)||r.variantes[0]):null};
+    }
+    animalPintado=null;fondoPintado=null;
+    galeria($("animales"),CONFIG.animales,"animal",miniAnimal);
+    galeria($("fondos"),CONFIG.fondos,"fondo",miniFondo);
+    pintarColores();pintarColoresFondo();pintarMarco();pintar3D();pintarListaRec();actualizar();
+    for(const [clave,ruta] of Object.entries(snap.fotos||{})){
+      if(!["bebe","mano","pie"].includes(clave)||!ruta)continue;
+      /* Solo una URL firmada temporal permite mostrar un archivo privado. */
+      try{
+        if(!recoveryEndpointActivo)continue;
+        const r=await fetch(`${SB.url}/functions/v1/recuperar-familia-real`,{
+          method:"POST",headers:{apikey:SB.anonKey,"Content-Type":"application/json"},
+          body:JSON.stringify({accion:"foto",token:RECOVERY_TOKEN,clave})});
+        if(!r.ok)continue;
+        const data=await r.json();const url=data.url;
+        if(!url)continue;
+        fotos[clave]={estado:"ok",ruta};
+        const box=$("up-"+clave);if(box){box.className="upload ok";box.querySelector(".estado").textContent="✓ Recuperada";box.querySelector(".thumb").style.backgroundImage=`url("${url}")`;}
+        if(clave==="bebe"){
+          const im=$("pFotoImg");im.src=url;im.style.display="block";$("pFotoTexto").style.display="none";
+          im.onload=()=>$("marco").classList.toggle("foto-horizontal",im.naturalWidth>im.naturalHeight*1.08);
+        }
+      }catch(e){console.warn("Foto pendiente de recuperar",clave,e);}
+    }
+    return true;
+  }finally{recoveryRestaurando=false;programarGuardado();}
+}
+async function iniciarRecuperacion(){
+  if(RECOVERY_REMOTE_TOKEN){
+    try{
+      const r=await fetch(`${SB.url}/functions/v1/recuperar-familia-real`,{
+        method:"POST",headers:{apikey:SB.anonKey,"Content-Type":"application/json"},
+        body:JSON.stringify({accion:"leer",token:RECOVERY_REMOTE_TOKEN})});
+      if(r.ok){const j=await r.json();recoveryEndpointActivo=true;
+        if(await restaurarSnapshot(j.snapshot))return;}
+    }catch(e){console.warn("Recuperación remota no disponible",e);}
+    alert("No pudimos recuperar este diseño. Escríbenos por WhatsApp con tu código para ayudarte. No se ha realizado ningún cobro.");
+    return;
+  }
+  /* Comprobar primero el servicio para poder recuperar fotos también en el mismo navegador. */
+  try{const r=await fetch(`${SB.url}/functions/v1/recuperar-familia-real`,{
+    method:"POST",headers:{apikey:SB.anonKey,"Content-Type":"application/json"},
+    body:JSON.stringify({accion:"estado"})});
+    recoveryEndpointActivo=r.ok;
+  }catch(e){recoveryEndpointActivo=false;}
+  if(recoveryLocal?.version===1)await restaurarSnapshot(recoveryLocal);
+  if(recoveryEndpointActivo)programarGuardado();
+}
+RECOVERY_FIELDS.forEach(id=>{document.addEventListener("input",e=>{if(e.target?.id===id)programarGuardado();});});
+
 /* init */
 st.color=CONFIG.colores.find(c=>c.id===st.animal.color);
 $("pMano").innerHTML=imgOr(CONFIG.mano,'<div class="ph3d"></div>');
@@ -1136,6 +1296,9 @@ galeria($("fondos"),CONFIG.fondos,"fondo",miniFondo);
 pintarColores();pintarColoresFondo();
 opciones($("marcos"),CONFIG.marcos,"marco",m=>`<span class="muestra" style="background:${m.base}"></span><b>${m.nombre}</b>`,pintarMarco);
 pintarMarco();pintar3D();pintarListaRec();actualizar();
+window.frRecuperacionLista=iniciarRecuperacion().catch(e=>{
+  console.warn("No se pudo iniciar la recuperación",e);
+});
 </script>
 </body>
 </html>
