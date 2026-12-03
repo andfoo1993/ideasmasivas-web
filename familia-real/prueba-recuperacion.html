@@ -926,63 +926,61 @@ async function cargarFuentes(){
   return fuentesCSS;
 }
 async function esperarImagenes(nodo){
-  const imgs=[...nodo.querySelectorAll("img")].filter(img=>img.src&&getComputedStyle(img).display!=="none");
-  await Promise.all(imgs.map(img=>{
-    if(img.complete&&img.naturalWidth>0)return Promise.resolve();
-    return new Promise(resolve=>{
-      let terminado=false;
-      const fin=()=>{if(!terminado){terminado=true;resolve();}};
-      img.addEventListener("load",fin,{once:true});
-      img.addEventListener("error",fin,{once:true});
-      setTimeout(fin,5000);
-    });
-  }));
+  const imgs=[...nodo.querySelectorAll("img")].filter(img=>img.getAttribute("src")&&getComputedStyle(img).display!=="none");
+  await Promise.all(imgs.map(img=>new Promise((resolve,reject)=>{
+    if(img.complete)return img.naturalWidth>0?resolve():reject(new Error("No cargó una imagen del cuadrito: "+(img.id||img.alt||"recurso")));
+    let done=false;
+    const timer=setTimeout(()=>fin(false),10000);
+    function fin(ok){if(done)return;done=true;clearTimeout(timer);img.removeEventListener("load",onload);img.removeEventListener("error",onerror);ok?resolve():reject(new Error("No cargó una imagen del cuadrito: "+(img.id||img.alt||"recurso")));}
+    function onload(){fin(img.naturalWidth>0)}function onerror(){fin(false)}
+    img.addEventListener("load",onload);img.addEventListener("error",onerror);
+  })));
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
 }
-
-async function subirDiseno(){
-  let medidas=[];
-  if(!sbListo()){
-    fotos.diseno={estado:"error",error:"Supabase no está configurado."};
-    return null;
-  }
-  if(!window.htmlToImage){
-    fotos.diseno={estado:"error",error:"No cargó la herramienta para crear la imagen."};
-    return null;
-  }
+async function comprobarPNG(blob){
+  if(!blob||blob.size<2500)throw new Error("La captura está vacía o es demasiado pequeña.");
+  const bmp=await createImageBitmap(blob);
   try{
-    console.log("1. Iniciando captura del diseño");
+    if(bmp.width<350||bmp.height<350)throw new Error("La imagen generada tiene dimensiones insuficientes.");
+    const canvas=document.createElement("canvas");canvas.width=32;canvas.height=32;
+    const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(bmp,0,0,32,32);
+    const d=ctx.getImageData(0,0,32,32).data;
+    let min=255,max=0;
+    for(let i=0;i<d.length;i+=4){const v=(d[i]+d[i+1]+d[i+2])/3;min=Math.min(min,v);max=Math.max(max,v);}
+    if(max-min<8)throw new Error("La imagen parece uniforme y puede estar vacía.");
+  }finally{bmp.close();}
+}
+async function generarPNGValidado(){
+  if(!window.htmlToImage)throw new Error("No cargó la herramienta para crear la imagen.");
+  const nodo=$("marco");if(!nodo)throw new Error("No se encontró el cuadrito.");
+  const medidas=[...nodo.querySelectorAll(".medida")];
+  try{
     await document.fonts.ready;
-    const nodo=$("marco");
-    const medidas=[...nodo.querySelectorAll(".medida")];
-    medidas.forEach(m=>m.dataset.prevDisplay=m.style.display||"");
-    medidas.forEach(m=>m.style.display="none");
-    if(!nodo)throw new Error("No se encontró el cuadro para generar la imagen.");
     await esperarImagenes(nodo);
-    const fotoBebe=$("pFotoImg");
-    if(fotoBebe&&fotoBebe.dataset.captureSrc&&fotoBebe.src!==fotoBebe.dataset.captureSrc){
-      fotoBebe.src=fotoBebe.dataset.captureSrc;
-      await esperarImagenes(nodo);
-    }
-    if(fotoBebe&&fotoBebe.src&&(!fotoBebe.complete||fotoBebe.naturalWidth===0))
-      throw new Error("La foto del bebé todavía no está lista para la captura.");
-    if(fotoBebe&&fotoBebe.src&&fotoBebe.src.startsWith("blob:"))
-      throw new Error("La foto del bebé quedó en una URL temporal y no puede capturarse.");
+    const foto=$("pFotoImg");
+    if(fotos.bebe?.estado==="ok"&&(!foto||!foto.complete||!foto.naturalWidth))throw new Error("La fotografía del bebé no está lista.");
+    // La imagen debe capturarse desde el DOM que ve la clienta; no sustituir la URL por una diferente.
+    medidas.forEach(m=>{m.dataset.prevDisplay=m.style.display||"";m.style.display="none";});
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     const fontCSS=await cargarFuentes();
     const blob=await Promise.race([
       htmlToImage.toBlob(nodo,{pixelRatio:2,fontEmbedCSS:fontCSS,skipFonts:false,cacheBust:true,backgroundColor:"#f0f3f6"}),
-      new Promise((_,reject)=>setTimeout(()=>reject(new Error("La captura tardó más de 20 segundos")),20000))
+      new Promise((_,reject)=>setTimeout(()=>reject(new Error("La captura superó 20 segundos.")),20000))
     ]);
-    if(!blob)throw new Error("La herramienta devolvió una imagen vacía.");
-    const ruta=await subirBlob(blob,`diseno-${Date.now()}.png`,"image/png");
-    fotos.diseno={estado:"ok",ruta};
-    return ruta;
-  }catch(e){
-    const detalle=e?.message||e?.type||e?.target?.src||String(e);
-    console.error("ERROR CAPTURANDO EL DISEÑO:",detalle,e);
-    fotos.diseno={estado:"error",error:detalle};
-    return null;
+    await comprobarPNG(blob);
+    return blob;
   }finally{medidas.forEach(m=>m.style.display=m.dataset.prevDisplay||"");}
+}
+async function subirDiseno(){
+  if(!sbListo()){fotos.diseno={estado:"error",error:"Supabase no está configurado."};return null;}
+  try{
+    const blob=await generarPNGValidado();
+    const ruta=await subirBlob(blob,`diseno-${Date.now()}.png`,"image/png");
+    fotos.diseno={estado:"ok",ruta};return ruta;
+  }catch(e){
+    const detalle=e?.message||String(e);console.error("ERROR CAPTURANDO EL DISEÑO",e);
+    fotos.diseno={estado:"error",error:detalle};return null;
+  }
 }
 /* se preparan las fuentes en segundo plano apenas carga la página */
 setTimeout(cargarFuentes,1500);
@@ -1257,6 +1255,27 @@ function mostrarHerramientaRecuperacion(){
     }catch(e){msg.textContent="No se pudo guardar o copiar: "+e.message;}
   });
 }
+/* Herramienta de prueba: permite revisar visualmente la captura antes de subirla. */
+function mostrarPruebaPNG(){
+  const caja=document.createElement("div");
+  caja.style.cssText="position:fixed;bottom:14px;right:14px;z-index:99998;background:white;border:2px solid #6d4480;border-radius:12px;padding:10px;box-shadow:0 4px 20px #0003;font:13px Arial";
+  caja.innerHTML='<button type="button" id="frTestPNG" style="background:#6d4480;color:#fff;border:0;border-radius:8px;padding:10px">Probar imagen PNG</button><div id="frTestPNGStatus" style="margin-top:5px;max-width:240px"></div>';
+  document.body.appendChild(caja);
+  caja.querySelector("button").addEventListener("click",async()=>{
+    const status=document.getElementById("frTestPNGStatus");status.textContent="Generando vista previa...";
+    try{
+      const blob=await generarPNGValidado();const url=URL.createObjectURL(blob);
+      const modal=document.createElement("div");modal.style.cssText="position:fixed;inset:0;background:#000b;z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px";
+      const panel=document.createElement("div");panel.style.cssText="background:white;padding:14px;border-radius:12px;max-height:95vh;max-width:95vw;overflow:auto;text-align:center";
+      const title=document.createElement("p");title.textContent="Compara esta captura con el cuadrito que ves en pantalla. No se ha subido ni cobrado nada.";
+      const img=document.createElement("img");img.src=url;img.style.cssText="display:block;max-width:85vw;max-height:70vh;margin:auto";
+      const close=document.createElement("button");close.textContent="Cerrar vista previa";close.style.cssText="margin-top:10px;padding:10px";
+      close.onclick=()=>{modal.remove();URL.revokeObjectURL(url);};
+      panel.append(title,img,close);modal.appendChild(panel);document.body.appendChild(modal);
+      status.textContent="PNG generado. Revisa si aparecen la foto, el personaje y el fondo.";
+    }catch(e){status.textContent="Error: "+(e.message||String(e));}
+  });
+}
 /* init */
 st.color=CONFIG.colores.find(c=>c.id===st.animal.color);
 $("pMano").innerHTML=imgOr(CONFIG.mano,'<div class="ph3d"></div>');
@@ -1272,6 +1291,7 @@ pintarColores();pintarColoresFondo();
 opciones($("marcos"),CONFIG.marcos,"marco",m=>`<span class="muestra" style="background:${m.base}"></span><b>${m.nombre}</b>`,pintarMarco);
 pintarMarco();pintar3D();pintarListaRec();actualizar();
 iniciarRecuperacion().then(mostrarHerramientaRecuperacion);
+mostrarPruebaPNG();
 </script>
 </body>
 </html>
