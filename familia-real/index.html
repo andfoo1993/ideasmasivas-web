@@ -259,7 +259,14 @@ footer{text-align:center;padding:30px 10px;font-size:.8rem;color:#a0939a}
   #marco.mediano.foto-horizontal #pFoto{left:1%;width:30%;height:42%}
   #marco.mediano.foto-horizontal .d-hora,#marco.mediano.foto-horizontal .d-peso{left:36%}
   #marco.mediano #recuerdos{display:none}
-  </style>
+  /* Simulación visual de acrílico dorado espejo; no sustituye una fotografía del material real. */
+.dorado-espejo .relieve{background:linear-gradient(165deg,#b88b35 0%,#f2d580 18%,#fffbe7 32%,#c99b41 49%,#fff4bd 61%,#e2b85d 79%,#ad802f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(.06cqw .06cqw .04cqw rgba(132,92,22,.18))}
+.dorado-espejo .dato .ico{fill:url(#oroEspejoIcono);filter:drop-shadow(.12cqw .12cqw .05cqw rgba(132,92,22,.3))}
+
+/* Acrílico espejo plata: solo textos en relieve e iconos, como el dorado aprobado. */
+.plateado-espejo .relieve{background:linear-gradient(165deg,#858e9b 0%,#dce2e9 18%,#ffffff 32%,#a7b0bb 49%,#f5f8fb 61%,#c5ced8 79%,#87909c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(.06cqw .06cqw .04cqw rgba(68,78,91,.20))}
+.plateado-espejo .dato .ico{fill:url(#plataEspejoIcono);filter:drop-shadow(.12cqw .12cqw .05cqw rgba(68,78,91,.25))}
+</style>
 </head>
 <body>
 <header>
@@ -288,7 +295,7 @@ footer{text-align:center;padding:30px 10px;font-size:.8rem;color:#a0939a}
           <div class="t t-fecha relieve" id="pFecha">dd de mes de aaaa</div>
           <div class="t t-lugar" id="pLugar">En la clínica ...</div>
           <div class="foto" id="pFoto"><span id="pFotoTexto">foto de<br>tu bebé</span><img id="pFotoImg" alt="Foto del bebé"></div>
-          <div class="dato d-hora"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M5.5 2.5 2 5.4l1.3 1.5 3.5-2.9zM18.5 2.5l-1.3 1.5 3.5 2.9L22 5.4zM12 4a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm-1 2v5.4l4.2 2.5 1-1.6-3.2-1.9V8z"/></svg><div><small>A las</small><b class="relieve" id="pHora">--:--</b><small class="u" id="pAmPm"></small></div></div>
+          <div class="dato d-hora"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><defs><linearGradient id="oroEspejoIcono" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#b88b35"/><stop offset="22%" stop-color="#f2d580"/><stop offset="40%" stop-color="#fffbe7"/><stop offset="58%" stop-color="#c99b41"/><stop offset="78%" stop-color="#fff4bd"/><stop offset="100%" stop-color="#ad802f"/></linearGradient><linearGradient id="plataEspejoIcono" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#858e9b"/><stop offset="22%" stop-color="#dce2e9"/><stop offset="40%" stop-color="#ffffff"/><stop offset="58%" stop-color="#a7b0bb"/><stop offset="78%" stop-color="#f5f8fb"/><stop offset="100%" stop-color="#87909c"/></linearGradient></defs><path d="M5.5 2.5 2 5.4l1.3 1.5 3.5-2.9zM18.5 2.5l-1.3 1.5 3.5 2.9L22 5.4zM12 4a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm-1 2v5.4l4.2 2.5 1-1.6-3.2-1.9V8z"/></svg><div><small>A las</small><b class="relieve" id="pHora">--:--</b><small class="u" id="pAmPm"></small></div></div>
           <div class="dato d-talla"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M1 8h22v8H1zm2 2v4h18v-4h-1.5v2h-1v-2H17v3h-1v-3h-1.5v2h-1v-2H12v3h-1v-3H9.5v2h-1v-2H7v3H6v-3H4.5v2h-1v-2z"/></svg><div><small>Medí</small><b class="relieve" id="pTalla">--</b><small class="u">cms</small></div></div>
           <div class="dato d-peso"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a3 3 0 0 0-2.8 4H6.5a1 1 0 0 0-1 .8L3 20a1 1 0 0 0 1 1.2h16a1 1 0 0 0 1-1.2L18.5 7.8a1 1 0 0 0-1-.8h-2.7A3 3 0 0 0 12 3zm0 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg><div><small>Pesé</small><b class="relieve" id="pPeso">----</b><small class="u">grs</small></div></div>
           <div class="dato d-rh"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.4 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5z"/></svg><div><small>RH</small><b class="relieve" id="pRh">--</b></div></div>
@@ -480,8 +487,9 @@ const CONFIG = {
     {nombre:"Durazno",hex:"#fbe5d6"},{nombre:"Gris perla",hex:"#eeeeee"}
   ],
   colores: [
-    {id:"rosa",hex:"#e8a6bb"},{id:"azul",hex:"#1f4fa3"},{id:"lila",hex:"#a48bd1"},
-    {id:"menta",hex:"#6fbfa0"},{id:"dorado",hex:"#c9a24a"},{id:"negro",hex:"#3a3a3a"}
+    {id:"rosa",hex:"#e8a6bb"},{id:"azul",hex:"#0404e2"},
+    {id:"negro",hex:"#3a3a3a"},{id:"dorado",hex:"#c9a24a"},
+    {id:"plateado",hex:"#bfc5ce"}
   ],
   mano: "img/3d/mano.png",
   pie:  "img/3d/pie.png",
@@ -587,7 +595,7 @@ const miniFondo=f=>f.solido
 function pintarColores(){
   const c=$("colores");c.innerHTML="";
   CONFIG.colores.forEach(co=>{const d=document.createElement("div");
-    d.className="color"+(st.color===co?" sel":"");d.style.background=co.hex;d.title=co.id;
+    d.className="color"+(st.color===co?" sel":"");d.style.background=co.id==="dorado"?"linear-gradient(135deg,#b88b35 0%,#f2d580 18%,#fffbe7 35%,#c99b41 49%,#fff4bd 62%,#e2b85d 78%,#ad802f 100%)":co.id==="plateado"?"linear-gradient(135deg,#858e9b 0%,#dce2e9 18%,#ffffff 35%,#a7b0bb 49%,#f5f8fb 62%,#c5ced8 78%,#87909c 100%)":co.hex;d.title=co.id==="dorado"?"Dorado espejo (simulación)":co.id==="plateado"?"Plateado espejo (simulación)":co.id;
     d.onclick=()=>{st.color=co;pintarColores();actualizar();};c.appendChild(d);});
 }
 function pintarColoresFondo(){
@@ -702,6 +710,8 @@ function textoRec(){if(st.tamano==="mediano")return "No aplica (cuadrito mediano
 let animalPintado=null;
 function actualizar(){
   document.documentElement.style.setProperty("--acento",st.color.hex);
+  document.documentElement.classList.toggle("dorado-espejo",st.color.id==="dorado");
+  document.documentElement.classList.toggle("plateado-espejo",st.color.id==="plateado");
   pintarFondo();pintarRecuerdos();
   if(animalPintado!==st.animal){$("personaje").innerHTML=imgOr(st.animal.img,st.animal.emoji);animalPintado=st.animal;}
   $("pNombre").textContent=v("nombre")||"Tu bebé";            ajustar($("pNombre"),st.tamano==="mediano"?9:8,st.tamano==="mediano"?15:13,5);
