@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Habla con Marcela | Familia Real</title><style>body{font-family:system-ui,sans-serif;background:#faf5fb;color:#382c3b;display:grid;place-items:center;min-height:100vh;margin:0;padding:18px;box-sizing:border-box}.card{background:white;border-radius:20px;padding:30px;max-width:470px;text-align:center;box-shadow:0 8px 28px #46255217}h1{font-size:24px}button{border:0;background:#6c3976;color:white;padding:14px 24px;border-radius:12px;font-size:16px;cursor:pointer}p{line-height:1.5}.error{color:#9d2e48}</style></head><body><main class="card"><h1>💜 Hablemos de tu cuadrito</h1><p>Marcela puede ayudarte a resolver tus dudas y revisar la personalización que comenzaste.</p><p id="status">Preparando tu conversación…</p><button id="go" hidden>💬 Abrir WhatsApp</button></main><script>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Habla con Marcela | Familia Real</title><style>body{font-family:system-ui,sans-serif;background:#faf5fb;color:#382c3b;display:grid;place-items:center;min-height:100vh;margin:0;padding:18px;box-sizing:border-box}.card{background:white;border-radius:20px;padding:30px;max-width:470px;text-align:center;box-shadow:0 8px 28px #46255217}h1{font-size:24px}button{border:0;background:#6c3976;color:white;padding:14px 24px;border-radius:12px;font-size:16px;cursor:pointer}p{line-height:1.5}.error{color:#9d2e48}</style></head><body><main class="card"><h1>💜 Hablemos de tu cuadrito</h1><p>Escríbenos para resolver tus dudas y revisar el cuadrito que comenzaste.</p><p id="status">Preparando tu conversación…</p><button id="go" hidden>💬 Abrir WhatsApp</button></main><script>
 const statusEl=document.getElementById('status'),button=document.getElementById('go');
 const raw=new URLSearchParams(location.search).get('diseno')||'';
 let link;
@@ -8,5 +8,5 @@ catch(e){statusEl.className='error';statusEl.textContent='No encontramos un enla
 const msg=link?`¡Hola, Marcela! 💕 Estaba personalizando el cuadrito de mi bebé y quisiera resolver unas dudas antes de continuar.\n\nTe comparto mi diseño:\n${link.href}`:'¡Hola, Marcela! Quisiera resolver unas dudas sobre mi cuadrito 💕';
 const wa='https://wa.me/573208620674?text='+encodeURIComponent(msg);
 button.hidden=false;button.onclick=()=>{location.href=wa};
-statusEl.textContent=link?'Pulsa el botón para compartir tu diseño con Marcela.':'Pulsa el botón para escribirnos.';
+statusEl.textContent=link?'Pulsa el botón para iniciar la conversación.':'Pulsa el botón para escribirnos.';
 </script></body></html>
