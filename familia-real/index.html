@@ -446,57 +446,17 @@ footer{text-align:center;padding:30px 10px;font-size:.8rem;color:#a0939a}
       <div id="listaRec"></div></div>
     <div class="paso"><h2><span class="num">8</span> Manito y piecito en 3D</h2><p>Selecciona si deseas incluir las réplicas 3D de la mano y el pie de tu bebé.</p>
       <div class="opciones" id="op3d"></div></div>
-    <div class="paso ajuste-intermedio">
-        <h2>¿Hay algo que quisieras que revisemos o cambiemos? <span class="opcional">Opcional</span></h2>
-        <p>Recuerda que esta es una primera propuesta. Si quieres otro personaje, fondo, texto, color o algún cambio en la composición, cuéntanos aquí.</p>
-        <div class="ajuste-box"><textarea id="ajustes" maxlength="500" placeholder="Ej: quisiera otro personaje, un fondo diferente, cambiar un texto o mover algún recuerdo..."></textarea></div>
-        <div class="propuesta-aviso"><strong>💜 No tiene que quedar perfecto ahora.</strong><br>Después de reservar revisaremos estos detalles contigo por Whatsapp y <strong>no produciremos tu cuadrito hasta que hayas aprobado el diseño definitivo.</strong></div>
-      </div>
-      <div class="paso"><h2><span class="num">9</span> Fotos</h2><p>Se guardan de forma segura y solo las usamos para preparar tu cuadrito.</p>
+    <div class="paso"><h2><span class="num">9</span> Fotos</h2><p>Se guardan de forma segura y solo las usamos para preparar tu cuadrito.</p>
       <label class="upload" id="up-bebe"><div class="thumb">📷</div><div class="txt"><b>Foto de tu bebé</b><span class="estado">Toca para subir la foto</span></div><input type="file" accept="image/*"></label>
-      <div id="fotos3d">
-        <div class="foto3d">
-          <label class="upload" id="up-mano"><div class="thumb" id="thMano">✋</div><div class="txt"><b>Palma de la manito</b><span class="estado">Toca para subir la foto</span><span class="upload-guia-hint">Primero te mostramos cómo tomarla ✓</span></div><input type="file" accept="image/*"></label>
-          <a href="#" class="ver-guia" data-guia="mano">📸 Ver cómo tomar esta foto</a>
-        </div>
-        <div class="foto3d">
-          <label class="upload" id="up-pie"><div class="thumb" id="thPie">🦶</div><div class="txt"><b>Planta del piecito</b><span class="estado">Toca para subir la foto</span><span class="upload-guia-hint">Primero te mostramos cómo tomarla ✓</span></div><input type="file" accept="image/*"></label>
-          <a href="#" class="ver-guia" data-guia="pie">📸 Ver cómo tomar esta foto</a>
-        </div>
-        <div class="info">También sirven fotos antiguas, si se ven nítidas.</div>
-      </div></div>
-    <div class="paso"><h2><span class="num">10</span> Datos de envío</h2><p>Completa estos datos para registrar la reserva y preparar el envío de tu cuadrito.</p>
-      <div class="grid">
-        <div class="full"><label>Nombre completo</label><input id="cliente" autocomplete="name"></div>
-        <div><label>Celular</label><input id="celular" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ej: 300 123 4567"></div>
-        <div><label>Correo electrónico</label><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="Ej: nombre@correo.com"></div>
-        <div class="full"><label>Dirección</label><input id="direccion" autocomplete="street-address" placeholder="Ej: Calle 10 # 20-30, apto 501"></div>
-        <div class="full"><label>Ciudad</label><input id="ciudad" placeholder="Ej: Medellín"></div>
       </div>
-      <div class="pago-reserva">
-        <h3>Condición especial de lanzamiento</h3>
-        <p>Comenzamos la revisión de tu pedido con una reserva de solo <strong>$50.000</strong>.</p>
-        <div class="pago-linea"><span>Precio total</span><strong id="totalPedido">$0</strong></div>
-        <div class="pago-linea"><span>Reserva hoy</span><strong>$50.000</strong></div>
-        <div class="pago-linea"><span>Saldo cuando veas el video del cuadrito terminado</span><strong id="saldoPedido">$0</strong></div>
+          <div class="paso" id="continuarCompra">
+        <h2>Continúa con tu compra</h2>
+        <p>A través de WhatsApp revisaremos juntos el diseño, resolveremos tus dudas y te explicaremos los pasos siguientes para tener tu cuadrito.</p>
+        <button type="button" class="btn btn-wa" id="btnContinuarWA">Continuar por WhatsApp</button>
+        <div class="err" id="err" role="alert"></div>
       </div>
-      <div class="garantia-cierre">
-        <h3>Compra con tranquilidad 💜</h3>
-        <ul>
-          <li>Revisamos las fotografías en menos de 24 horas y nos comunicamos contigo para confirmar el diseño definitivo y <strong>no iniciamos producción hasta que lo apruebes.</strong></li>
-          <li>Si elegiste 3D, comparamos las réplicas con las fotos originales y verificamos escala y acabados.</li>
-          <li>Te enviamos un <strong>video real del cuadrito terminado</strong> antes de que pagues el saldo.</li>
-          <li>El costo de envío está incluido a toda Colombia.</li>
-          <li>Si llega con daños de transporte, lo reemplazamos sin costo.</li>
-        </ul>
-        <p class="destacado">Primero apruebas el diseño definitivo. Después producimos. Y solo después de ver el cuadrito terminado pagas el saldo para enviarlo.</p>
-      </div>
-      <div class="metodos-reserva"><h3>¿Cómo prefieres reservar?</h3><div class="metodos-grid"><button class="metodo recomendado" id="btnTransferencia" type="button"><span class="badge-metodo">RECOMENDADO</span><strong>🏦 Transferencia Bre-B · $50.000</strong><small>Transfiere y confirma tu pedido por WhatsApp.</small></button><button class="metodo" id="btnPagar" type="button"><strong>💳 Tarjeta / Mercado Pago · $50.000</strong><small>Usa los medios disponibles en Mercado Pago.</small></button></div></div>
-      <div class="err" id="err"></div>
     </div>
   </div>
-</div>
-<a class="wa-float" id="waFloat" href="#" aria-label="Resolver dudas por WhatsApp" title="¿Tienes dudas? Escríbenos"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M19.11 17.45c-.27-.14-1.6-.79-1.85-.88-.25-.09-.43-.14-.61.14-.18.27-.7.88-.86 1.06-.16.18-.32.2-.59.07-.27-.14-1.15-.42-2.19-1.35-.81-.72-1.36-1.61-1.52-1.88-.16-.27-.02-.42.12-.55.12-.12.27-.32.41-.48.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.48-.07-.14-.61-1.47-.84-2.01-.22-.53-.44-.46-.61-.47h-.52c-.18 0-.48.07-.73.34-.25.27-.95.93-.95 2.26s.98 2.62 1.11 2.81c.14.18 1.92 2.93 4.65 4.11.65.28 1.16.45 1.55.58.65.21 1.24.18 1.71.11.52-.08 1.6-.65 1.83-1.29.23-.63.23-1.18.16-1.29-.07-.11-.25-.18-.52-.32zM16.03 3.2C9.04 3.2 3.36 8.78 3.36 15.65c0 2.42.72 4.68 1.95 6.59L3.2 28.8l6.79-2.07a12.8 12.8 0 0 0 6.04 1.51c6.99 0 12.67-5.58 12.67-12.45S23.02 3.2 16.03 3.2zm0 22.88c-1.89 0-3.73-.5-5.34-1.45l-.38-.22-4.03 1.23 1.26-3.88-.25-.4a10.28 10.28 0 0 1-1.6-5.52c0-5.7 4.65-10.34 10.37-10.34 5.72 0 10.37 4.64 10.37 10.34 0 5.7-4.68 10.24-10.4 10.24z"/></svg><span>¿Tienes dudas?<small>Escríbenos por WhatsApp</small></span></a>
 <footer>Familia Real · Recuerdos que se quedan para siempre</footer>
 
 <!-- Ventana con la guía para tomar las fotos -->
@@ -807,7 +767,7 @@ function pintar3D(){
     d.innerHTML=`${o.badge?`<span class="badge">${o.badge}</span>`:""}<b>${o.t}</b><small>${o.s}</small><div class="precio">${fmt(precio)}</div>`;
     d.onclick=()=>{st.con3d=o.v;pintar3D();actualizar();};c.appendChild(d);
   });
-  $("fotos3d").style.display=st.con3d?"":"none";
+
   $("lienzo").classList.toggle("sin3d",!st.con3d);
   pintarTamano();
 }
@@ -916,8 +876,8 @@ function actualizar(){
     :modo==="papitos"?`Mis papitos son <span class="relieve">${ma} y ${pa}</span>`
     :`Mi mamá es <span class="relieve">${ma}</span> &nbsp; Mi papá es <span class="relieve">${pa}</span>`;
   ajustar($("pPapas"),st.tamano==="mediano"?4.8:3.9,st.tamano==="mediano"?34:38,2.8);
-  $("totalPedido").textContent=fmt(total());
-  $("saldoPedido").textContent=fmt(total()-50000);
+
+
   /* Los botones de reserva conservan su texto; el saldo ya se muestra arriba. */
 }
 
@@ -1194,45 +1154,6 @@ async function guardarPedido(estado){
   }catch(e){return {ok:false,msg:e.message};}
 }
 function error(msg){$("err").style.display=msg?"block":"none";$("err").textContent=msg||"";}
-async function listo(){
-  const req=[["nombre","el nombre del bebé"],["fecha","la fecha de nacimiento"],["cliente","tu nombre completo"],
-             ["celular","tu celular"],["email","tu correo electrónico"],["direccion","tu dirección"],["ciudad","la ciudad"]];
-  const falta=req.filter(([id])=>!v(id)).map(r=>r[1]);
-  if(v("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email"))) falta.push("un correo electrónico válido");
-  const necesarias=st.con3d?[["bebe","la foto del bebé"],["mano","la foto de la manito"],["pie","la foto del piecito"]]:[["bebe","la foto del bebé"]];
-  necesarias.forEach(([k,t])=>{if(!fotos[k]||fotos[k].estado==="error")falta.push(t);});
-  if(falta.length){error("Falta: "+falta.join(", "));return false;}
-  const pend=necesarias.map(([k])=>fotos[k]).filter(f=>f.estado==="subiendo");
-  if(pend.length){error("Esperando a que terminen de subir las fotos…");await Promise.all(pend.map(f=>f.promesa));return listo();}
-  error("");return true;
-}
-function ocupado(btn,txt){if(txt){btn.dataset.t=btn.innerHTML;btn.textContent=txt;}else if(btn.dataset.t){btn.innerHTML=btn.dataset.t;}btn.toggleAttribute("disabled",!!txt);}
-
-let pagando=false;
-async function prepararReserva(b,metodo){
-  if(b.hasAttribute("disabled"))return false;
-  ocupado(b,"Revisando tu pedido…");
-  if(!(await listo())){ocupado(b);actualizar();return false;}
-  funnelEvento("reserva_intentada",{reserva:50000,saldo:total()-50000,metodo});
-  metaOnce("payment_click","trackCustom","PaymentClick",{content_name:st.con3d?"Familia Real 3D":"Familia Real sin 3D",value:50000,currency:"COP"});
-  ocupado(b,"Preparando tu diseño…");
-  const rutaDiseno=await subirDiseno();
-  if(!rutaDiseno){ocupado(b);actualizar();error("No pudimos crear la imagen final del cuadro. Inténtalo nuevamente.");return false;}
-  ocupado(b,"Guardando tu pedido…");
-  const g=await guardarPedido(metodo==="transferencia"?"reserva transferencia":"reserva iniciada");
-  if(!g.ok&&sbListo()){ocupado(b);actualizar();error("No pudimos guardar tu reserva. Revisa tu conexión e inténtalo de nuevo.");console.error(g.msg);return false;}
-  funnelEvento(metodo==="transferencia"?"reserva_transferencia":"reserva_enviada_mercadopago",{reserva:50000,saldo:total()-50000,metodo});
-  await Promise.race([enviarBrevoAhora("reserva_iniciada",true),new Promise(r=>setTimeout(r,1800))]);
-  pagando=true;return true;
-}
-$("btnTransferencia").onclick=async e=>{
-  e.preventDefault();const b=$("btnTransferencia");
-  if(await prepararReserva(b,"transferencia"))location.href=`pago-transferencia.html?codigo=${encodeURIComponent(CODIGO)}&bebe=${encodeURIComponent(v("nombre"))}`;
-};
-$("btnPagar").onclick=async e=>{
-  e.preventDefault();const b=$("btnPagar");
-  if(await prepararReserva(b,"mercadopago"))location.href=CONFIG.mercadoPago.reserva;
-};
 /* ===== VENTANA AL INTENTAR SALIR (con opción de WhatsApp) ===== */
 const urlWA=t=>`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(t)}`;
 /* Guarda el estado antes de compartir un enlace privado de recuperación. */
@@ -1268,7 +1189,7 @@ let interactuo=false, ultimaSalida=0;
 const inicio=Date.now();
 const salidaAbierta=()=>$("modalSalida").classList.contains("on");
 function mostrarSalida(){
-  if(pagando||salidaAbierta()) return false;
+  if(salidaAbierta()) return false;
   if(Date.now()-ultimaSalida<4000) return false;
   $("modalSalida").classList.add("on"); return true;
 }
@@ -1288,7 +1209,7 @@ let saliendo=false;
 const ESTADO_BASE={familiaReal:"base"}, ESTADO_GUARDIA={familiaReal:"guardia"};
 try{history.replaceState(ESTADO_BASE,"",location.href);history.pushState(ESTADO_GUARDIA,"",location.href);}catch(e){console.warn("No se pudo preparar el aviso de salida:",e);}
 addEventListener("popstate",e=>{
-  if(saliendo||pagando)return;
+  if(saliendo)return;
   if(e.state&&e.state.familiaReal==="base"){
     $("modalSalida").classList.add("on");
     $("salirSalida").style.display="inline-block";
@@ -1309,15 +1230,20 @@ $("linkOtro").onclick=async e=>{
   const w=window.open("about:blank","_blank");
   await abrirConsultaWA("¡Hola! Quiero un cuadrito con un personaje especial 💕\n• Código: "+codigoActual,w);
 };
-$("waFloat").onclick=async e=>{
-  e.preventDefault();metaEvent("track","Contact",{contact_method:"whatsapp_floating",content_name:"Familia Real"});
-  const w=window.open("about:blank","_blank");
-  const nombre=v("nombre")||"mi bebé";
-  const texto=`¡Hola Familia Real! Estoy personalizando el cuadrito de ${nombre} y quisiera recibir orientación para continuar 💕
+$("btnContinuarWA").onclick=async e=>{
+  e.preventDefault();
+  const btn=$("btnContinuarWA");
+  if(btn.disabled)return;
+  const ventana=window.open("about:blank","_blank");
+  btn.disabled=true;btn.textContent="Preparando tu enlace privado…";
+  try{
+    metaEvent("track","Contact",{contact_method:"whatsapp_continue",content_name:"Familia Real"});
+    const nombre=v("nombre")||"mi bebé";
+    const texto=`¡Hola Familia Real! Estoy personalizando el cuadrito de ${nombre} y quisiera recibir orientación para continuar 💕
 • Código: ${codigoActual}`;
-  await abrirConsultaWA(texto,w);
+    await abrirConsultaWA(texto,ventana);
+  }finally{btn.disabled=false;btn.textContent="Continuar por WhatsApp";}
 };
-
 /* --- guía de fotos --- */
 let inputPendienteGuia=null;
 function abrirGuia(k,paraSubir=false,input=null){
@@ -1343,7 +1269,7 @@ $("modal").onclick=e=>{if(e.target===$("modal"))cerrarGuia();};
 
 /* Para mano y pie: al tocar Adjuntar NO abrimos todavía el selector del sistema.
    Primero mostramos la guía y solo después de "Entendido" abrimos Fotos/Cámara. */
-[["mano","up-mano"],["pie","up-pie"]].forEach(([clave,boxId])=>{
+[].forEach(([clave,boxId])=>{
   const box=$(boxId),inp=box?.querySelector('input[type="file"]');
   if(!box||!inp)return;
   box.addEventListener("click",e=>{
@@ -1457,9 +1383,9 @@ RECOVERY_FIELDS.forEach(id=>{document.addEventListener("input",e=>{if(e.target?.
   st.color=CONFIG.coloresPorMaterial[st.material].find(c=>c.id===st.animal.color)||CONFIG.coloresPorMaterial[st.material][0];
 $("pMano").innerHTML=imgOr(CONFIG.mano,'<div class="ph3d"></div>');
 $("pPie").innerHTML=imgOr(CONFIG.pie,'<div class="ph3d"></div>');
-$("thMano").innerHTML=imgOr(CONFIG.guia.mano.bien,"✋");
-$("thPie").innerHTML=imgOr(CONFIG.guia.pie.bien,"🦶");
-["bebe","mano","pie"].forEach(prepararUpload);
+
+
+["bebe"].forEach(prepararUpload);
 document.querySelectorAll("input:not([type=file]):not([type=checkbox]):not([type=color]),select").forEach(el=>el.addEventListener("input",actualizar));
   ["cliente","email","nombre"].forEach(id=>{const el=$(id);if(el){el.addEventListener("input",()=>sincronizarBrevo("diseno_preparado"));el.addEventListener("change",()=>sincronizarBrevo("diseno_preparado"));el.addEventListener("blur",()=>sincronizarBrevo("diseno_preparado"));}});
 galeria($("animales"),CONFIG.animales,"animal",miniAnimal);
