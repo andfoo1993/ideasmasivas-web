@@ -270,10 +270,10 @@ footer{text-align:center;padding:30px 10px;font-size:.8rem;color:#a0939a}
 
   /* Acabados de letras e iconos: capas sutiles para volumen, sin cambiar posiciones. */
   .material-acrilico .relieve{
-    color:var(--acabado-base);-webkit-text-fill-color:transparent;
-    background:linear-gradient(155deg,var(--acabado-oscuro) 0%,var(--acabado-base) 17%,var(--acabado-claro) 32%,#fff9 42%,var(--acabado-base) 54%,var(--acabado-oscuro) 82%,var(--acabado-claro) 100%);
-    -webkit-background-clip:text;background-clip:text;text-shadow:none;
-    filter:drop-shadow(.055cqw .065cqw 0 var(--acabado-oscuro)) drop-shadow(.18cqw .24cqw .14cqw rgba(34,25,39,.32));
+    background:none!important;background-clip:border-box!important;
+    color:var(--acabado-base)!important;-webkit-text-fill-color:var(--acabado-base)!important;
+    text-shadow:.055cqw .055cqw 0 var(--acabado-claro),.12cqw .13cqw 0 var(--acabado-oscuro),.19cqw .23cqw .16cqw rgba(34,25,39,.26);
+    filter:none!important;
   }
   .material-acrilico .dato .ico{color:var(--acabado-base);filter:drop-shadow(.07cqw .07cqw 0 var(--acabado-claro)) drop-shadow(.17cqw .2cqw .1cqw rgba(0,0,0,.32))}
   .material-mdf .relieve{background:none;color:var(--acabado-base);-webkit-text-fill-color:var(--acabado-base);text-shadow:.075cqw .075cqw 0 var(--acabado-oscuro),.15cqw .19cqw .11cqw rgba(34,28,35,.23);filter:none}
@@ -281,18 +281,46 @@ footer{text-align:center;padding:30px 10px;font-size:.8rem;color:#a0939a}
   /* El acabado de los nombres de mamá y papá también usa el mismo material. */
   .subtitulo-color{margin:17px 0 10px!important;font-weight:800;color:var(--marca-osc)!important}
   .nota-material{margin:13px 0 0!important;font-size:.76rem!important;color:#746c78!important}
-  .material-op{font-family:inherit;background:#fff;min-width:125px}
+  .material-op{font-family:inherit;background:#fff;min-width:125px;padding:18px 12px}
   .material-op small{display:block;line-height:1.4;margin-top:4px}
   .material-ejemplo{display:block;margin:2px auto 8px;font-family:Georgia,serif;font-size:1.55rem;font-weight:800;line-height:1.2}
   .material-ejemplo.acrilico{color:#b58eaf;text-shadow:1px 1px #6b426b,2px 3px 3px #0005;background:linear-gradient(145deg,#9e6e9d,#ffe4f6,#b878a7);background-clip:text;-webkit-text-fill-color:transparent}
   .material-ejemplo.mdf{color:#d79eb1;text-shadow:1px 1px #a56c81,2px 2px 3px #0003}
   .colores-material{gap:10px;align-items:start}
   .color-eleccion{border:2px solid transparent;border-radius:12px;background:#fff;padding:8px 5px;min-width:66px;cursor:pointer;font-family:inherit;font-size:.75rem;color:#4a4050;display:flex;flex-direction:column;align-items:center;gap:6px}
-  .color-eleccion .color{display:block;cursor:pointer;flex-shrink:0}
+  .color-eleccion .color{display:flex;cursor:pointer;flex-shrink:0;width:86px;height:86px;border-radius:12px;overflow:hidden;align-items:center;justify-content:center}
+  .color-eleccion .color img{width:100%;height:100%;object-fit:cover;display:block}
+  .color-eleccion{min-width:98px;max-width:116px}
+  .color-eleccion .color.sin-foto{border:2px dashed #d8cbd9}
+  @media(max-width:520px){.color-eleccion{min-width:86px}.color-eleccion .color{width:74px;height:74px}}
   .color-eleccion.sel{border-color:var(--marca);background:#fbf0fd}
   .color-eleccion.sel .color{box-shadow:0 0 0 2px var(--marca-osc)}
   .color-eleccion:focus-visible,.material-op:focus-visible{outline:3px solid var(--turquesa);outline-offset:2px}
   @media(max-width:520px){.color-eleccion{min-width:60px}}
+  /* Renderizado de material en capas. Sin background-clip sobre el texto original,
+     para evitar que se recorten los trazos de letras largas. */
+  .material-acrilico .relieve{
+    color:var(--acabado-base)!important;-webkit-text-fill-color:var(--acabado-base)!important;
+    background:none!important;filter:none!important;
+    text-shadow:
+      -.035cqw -.055cqw 0 var(--acabado-claro),
+      .035cqw .045cqw 0 var(--acabado-oscuro),
+      .075cqw .095cqw 0 var(--acabado-oscuro),
+      .12cqw .15cqw 0 var(--acabado-oscuro),
+      .17cqw .21cqw .08cqw rgba(45,27,41,.34),
+      .24cqw .31cqw .2cqw rgba(30,25,30,.2)!important;
+  }
+  .material-mdf .relieve{
+    background:none!important;filter:none!important;
+    color:var(--acabado-base)!important;-webkit-text-fill-color:var(--acabado-base)!important;
+    text-shadow:-.025cqw -.025cqw 0 var(--acabado-claro),
+      .06cqw .07cqw 0 var(--acabado-oscuro),
+      .12cqw .15cqw .08cqw rgba(45,27,41,.22)!important;
+  }
+  /* Asegura que la sombra de los glifos no quede cortada por el propio elemento. */
+  .relieve{overflow:visible!important;paint-order:stroke fill;}
+  .material-acrilico .dato .ico{filter:drop-shadow(.06cqw .06cqw 0 var(--acabado-oscuro)) drop-shadow(.14cqw .17cqw .09cqw #0004)}
+  .material-mdf .dato .ico{filter:drop-shadow(.08cqw .09cqw 0 var(--acabado-oscuro)) drop-shadow(.13cqw .14cqw .07cqw #0003)}
 </style>
 </head>
 <body>
@@ -650,7 +678,7 @@ const miniFondo=f=>f.solido
       const d=document.createElement("button");d.type="button";
       d.className="op material-op"+(st.material===m.id?" sel":"");
       d.setAttribute("aria-pressed",String(st.material===m.id));
-      d.innerHTML=`<span class="material-ejemplo ${m.id}">Aa</span><b>${m.nombre}</b><small>${m.descripcion}</small>`;
+      d.innerHTML=`<b>${m.nombre}</b>`;
       d.onclick=()=>{if(st.material===m.id)return;st.material=m.id;
         st.color=CONFIG.coloresPorMaterial[m.id].find(c=>c.id===st.color?.id)||CONFIG.coloresPorMaterial[m.id][0];
         pintarMateriales();pintarColores();actualizar();};c.appendChild(d);
@@ -663,6 +691,12 @@ const miniFondo=f=>f.solido
       d.className="color-eleccion"+(st.color===co?" sel":"");
       d.setAttribute("aria-label",co.nombre);d.setAttribute("aria-pressed",String(st.color===co));
       const muestra=document.createElement("span");muestra.className="color color-muestra";
+      const foto=document.createElement("img");
+      foto.src=ver(`img/acabados/${st.material}-${co.id}.jpg`);
+      foto.alt=`Ejemplo real de ${st.material=== "mdf" ? "MDF" : "acrílico"} ${co.nombre}`;
+      foto.loading="lazy";
+      foto.onerror=()=>{foto.remove();muestra.classList.add("sin-foto");};
+      muestra.appendChild(foto);
       muestra.style.background=st.material==="acrilico"&&co.id==="dorado"?"linear-gradient(135deg,#9a681e,#f6df9a 32%,#fff9e1 44%,#b88430 70%,#f4d77b)":st.material==="acrilico"&&co.id==="plateado"?"linear-gradient(135deg,#687786,#eef4fa 35%,#fff 46%,#778595 75%,#c4d1dc)":co.hex;
       const label=document.createElement("span");label.textContent=co.nombre;
       d.append(muestra,label);d.onclick=()=>{st.color=co;pintarColores();actualizar();};c.appendChild(d);
