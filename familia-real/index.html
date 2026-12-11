@@ -321,12 +321,6 @@ footer{text-align:center;padding:30px 10px;font-size:.8rem;color:#a0939a}
   .relieve{overflow:visible!important;paint-order:stroke fill;}
   .material-acrilico .dato .ico{filter:drop-shadow(.06cqw .06cqw 0 var(--acabado-oscuro)) drop-shadow(.14cqw .17cqw .09cqw #0004)}
   .material-mdf .dato .ico{filter:drop-shadow(.08cqw .09cqw 0 var(--acabado-oscuro)) drop-shadow(.13cqw .14cqw .07cqw #0003)}
-
-/* Three.js: una sola capa para todas las letras e iconos, sin mover el DOM. */
-#lienzo>.fr-material-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:9;pointer-events:none}
-/* Solo ocultar los originales cuando ya existe un render completo. */
-#lienzo.fr-material-listo .relieve{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;background:none!important;filter:none!important}
-#lienzo.fr-material-listo .dato svg.ico{opacity:0!important}
 </style>
 </head>
 <body>
@@ -854,7 +848,6 @@ function actualizar(){
   ajustar($("pPapas"),st.tamano==="mediano"?4.8:3.9,st.tamano==="mediano"?34:38,2.8);
   $("totalPedido").textContent=fmt(total());
   $("saldoPedido").textContent=fmt(total()-50000);
-  window.frSolicitarRender?.();
   /* Los botones de reserva conservan su texto; el saldo ya se muestra arriba. */
 }
 
@@ -1079,7 +1072,6 @@ async function generarPNGValidado(){
   const medidas=[...nodo.querySelectorAll(".medida")];
   try{
     await document.fonts.ready;
-    await window.frRenderMaterial?.();
     await esperarImagenes(nodo);
     const foto=$("pFotoImg");
     if(fotos.bebe?.estado==="ok"&&(!foto||!foto.complete||!foto.naturalWidth))throw new Error("La fotografía del bebé no está lista.");
@@ -1408,101 +1400,6 @@ pintarMarco();pintar3D();pintarListaRec();actualizar();
 window.frRecuperacionLista=iniciarRecuperacion().catch(e=>{
   console.warn("No se pudo iniciar la recuperación",e);
 });
-</script>
-<script>window.frMaterialState=()=>({material:st.material,hex:st.color?.hex||'#e8a6bb'});</script>
-
-<script type="module">
-/* Render PBR de letras e iconos. Capa única en coordenadas del lienzo;
-   preserva íntegro el DOM original y revierte a él ante cualquier fallo. */
-const lienzo=document.getElementById('lienzo');
-let THREE,renderer,scene,camera,canvas,ready=false,working=false,requested=false,lastSignature='';
-let timer=0;
-const sleep=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-const cleanup=[];
-function restore(){lienzo.classList.remove('fr-material-listo');if(canvas)canvas.style.display='none';}
-function dispose(){for(const o of cleanup.splice(0)){o.geometry?.dispose();o.material?.dispose();o.userData?.texture?.dispose();scene?.remove(o);}}
-function colorForMaterial(){return window.frMaterialState?.()||{material:'acrilico',hex:'#e8a6bb'};}
-async function init(){
- try{
-  THREE=await import('https://cdn.jsdelivr.net/npm/three@0.181.2/build/three.module.js');
-  canvas=document.createElement('canvas');canvas.className='fr-material-canvas';canvas.setAttribute('aria-hidden','true');
-  lienzo.appendChild(canvas);
-  renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true,premultipliedAlpha:false});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
-  renderer.outputColorSpace=THREE.SRGBColorSpace;
-  scene=new THREE.Scene();
-  scene.add(new THREE.AmbientLight(0xffffff,2.0));
-  const key=new THREE.DirectionalLight(0xffffff,3.4);key.position.set(-180,210,320);scene.add(key);
-  const rim=new THREE.DirectionalLight(0xcce7ff,1.7);rim.position.set(210,-110,240);scene.add(rim);
-  const warm=new THREE.DirectionalLight(0xffe7b5,1.3);warm.position.set(60,130,190);scene.add(warm);
-  ready=true;window.frRenderMaterial=render;
-  document.fonts?.ready.then(()=>schedule());schedule();
- }catch(e){console.warn('Familia Real: se conserva la vista original; no cargó Three.js',e);restore();}
-}
-function schedule(){if(!ready)return;clearTimeout(timer);timer=setTimeout(()=>render().catch(e=>{console.warn('Render material',e);restore()}),120);}
-function maskText(el,w,h){
- const mask=document.createElement('canvas');mask.width=Math.max(2,Math.ceil(w*2));mask.height=Math.max(2,Math.ceil(h*2));
- const c=mask.getContext('2d');c.scale(2,2);const cs=getComputedStyle(el),text=el.textContent.trim();
- c.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
- c.fillStyle='#fff';c.textAlign=cs.textAlign==='center'?'center':'left';c.textBaseline='middle';
- const x=cs.textAlign==='center'?w/2:0;
- // centrar los glifos según sus métricas reales, no usando un desplazamiento fijo.
- const m=c.measureText(text);const ascent=m.actualBoundingBoxAscent||parseFloat(cs.fontSize)*.7;
- const descent=m.actualBoundingBoxDescent||parseFloat(cs.fontSize)*.2;
- const y=h/2+(ascent-descent)*.13;
- c.fillText(text,x,y);
- return mask;
-}
-async function maskIcon(el,w,h){
- const xml=new XMLSerializer().serializeToString(el);
- const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
- const img=new Image();img.src=url;await img.decode();
- const mask=document.createElement('canvas');mask.width=Math.max(2,Math.ceil(w*2));mask.height=Math.max(2,Math.ceil(h*2));
- const c=mask.getContext('2d');c.drawImage(img,0,0,mask.width,mask.height);return mask;
-}
-function meshFor(mask,x,y,w,h,hex,mdf){
- const texture=new THREE.CanvasTexture(mask);texture.colorSpace=THREE.SRGBColorSpace;
- texture.minFilter=THREE.LinearFilter;texture.magFilter=THREE.LinearFilter;
- const metal=mdf?0.03:.82,rough=mdf?.78:.13;
- const face=new THREE.MeshPhysicalMaterial({color:hex,metalness:metal,roughness:rough,clearcoat:mdf?.03:1,clearcoatRoughness:mdf?.8:.06,transparent:true,alphaMap:texture,side:THREE.DoubleSide,depthWrite:false});
- const depth=mdf?1.1:2.8;
- // Siluetas apiladas: espesor visible y cara frontal con material físico.
- for(let layer=4;layer>=0;layer--){
-  const side=layer>0;
-  const mat=side?new THREE.MeshPhysicalMaterial({color:hex,metalness:mdf?.02:.55,roughness:mdf?.8:.22,transparent:true,alphaMap:texture,side:THREE.DoubleSide,depthWrite:false}):face;
-  const geo=new THREE.PlaneGeometry(w,h);const mesh=new THREE.Mesh(geo,mat);
-  mesh.position.set(x+layer*depth/5,y-layer*depth/5,layer===0?10:10-layer*.3);
-  mesh.userData.texture=texture;scene.add(mesh);cleanup.push(mesh);
- }
-}
-async function render(){
- if(!ready||working)return;working=true;
- try{
-  await document.fonts.ready;
-  const bounds=lienzo.getBoundingClientRect();const W=bounds.width,H=bounds.height;
-  if(W<100||H<100)return;
-  const opts=colorForMaterial();
-  const elements=[...lienzo.querySelectorAll('.relieve,.dato svg.ico')];
-  const signature=[W,H,opts.material,opts.hex,...elements.map(e=>e.textContent+':'+getComputedStyle(e).fontSize)].join('|');
-  if(signature===lastSignature&&lienzo.classList.contains('fr-material-listo'))return;
-  lienzo.classList.remove('fr-material-listo');canvas.style.display='none';dispose();
-  renderer.setSize(Math.round(W),Math.round(H),false);
-  camera=new THREE.OrthographicCamera(-W/2,W/2,H/2,-H/2,.1,1000);camera.position.z=400;
-  for(const el of elements){
-   const r=el.getBoundingClientRect();if(!r.width||!r.height)continue;
-   const x=r.left-bounds.left+r.width/2-W/2;
-   const y=H/2-(r.top-bounds.top+r.height/2);
-   const mask=el.matches('svg')?await maskIcon(el,r.width,r.height):maskText(el,r.width,r.height);
-   meshFor(mask,x,y,r.width,r.height,opts.hex,opts.material==='mdf');
-  }
-  renderer.render(scene,camera);canvas.style.display='block';
-  lienzo.classList.add('fr-material-listo');lastSignature=signature;
- }catch(e){restore();throw e;}finally{working=false;}
-}
-window.frSolicitarRender=()=>schedule();
-window.frRenderMaterial=()=>ready?render():Promise.resolve();
-window.addEventListener('resize',schedule,{passive:true});
-init();
 </script>
 </body>
 </html>
