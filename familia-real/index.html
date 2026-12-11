@@ -267,6 +267,32 @@ footer{text-align:center;padding:30px 10px;font-size:.8rem;color:#a0939a}
 /* Acrílico espejo plata: solo textos en relieve e iconos, como el dorado aprobado. */
 .plateado-espejo .relieve{background:linear-gradient(165deg,#56616e 0%,#a9b2bd 18%,#f0f3f6 32%,#737e8b 49%,#d7dfe7 61%,#929eac 79%,#535e6c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(.06cqw .06cqw .04cqw rgba(49,59,71,.28))}
 .plateado-espejo .dato .ico{fill:url(#plataEspejoIcono);filter:drop-shadow(.12cqw .12cqw .05cqw rgba(49,59,71,.30))}
+
+  /* Acabados de letras e iconos: capas sutiles para volumen, sin cambiar posiciones. */
+  .material-acrilico .relieve{
+    color:var(--acabado-base);-webkit-text-fill-color:transparent;
+    background:linear-gradient(155deg,var(--acabado-oscuro) 0%,var(--acabado-base) 17%,var(--acabado-claro) 32%,#fff9 42%,var(--acabado-base) 54%,var(--acabado-oscuro) 82%,var(--acabado-claro) 100%);
+    -webkit-background-clip:text;background-clip:text;text-shadow:none;
+    filter:drop-shadow(.055cqw .065cqw 0 var(--acabado-oscuro)) drop-shadow(.18cqw .24cqw .14cqw rgba(34,25,39,.32));
+  }
+  .material-acrilico .dato .ico{color:var(--acabado-base);filter:drop-shadow(.07cqw .07cqw 0 var(--acabado-claro)) drop-shadow(.17cqw .2cqw .1cqw rgba(0,0,0,.32))}
+  .material-mdf .relieve{background:none;color:var(--acabado-base);-webkit-text-fill-color:var(--acabado-base);text-shadow:.075cqw .075cqw 0 var(--acabado-oscuro),.15cqw .19cqw .11cqw rgba(34,28,35,.23);filter:none}
+  .material-mdf .dato .ico{color:var(--acabado-base);filter:drop-shadow(.09cqw .11cqw 0 var(--acabado-oscuro)) drop-shadow(.15cqw .19cqw .1cqw rgba(0,0,0,.19))}
+  /* El acabado de los nombres de mamá y papá también usa el mismo material. */
+  .subtitulo-color{margin:17px 0 10px!important;font-weight:800;color:var(--marca-osc)!important}
+  .nota-material{margin:13px 0 0!important;font-size:.76rem!important;color:#746c78!important}
+  .material-op{font-family:inherit;background:#fff;min-width:125px}
+  .material-op small{display:block;line-height:1.4;margin-top:4px}
+  .material-ejemplo{display:block;margin:2px auto 8px;font-family:Georgia,serif;font-size:1.55rem;font-weight:800;line-height:1.2}
+  .material-ejemplo.acrilico{color:#b58eaf;text-shadow:1px 1px #6b426b,2px 3px 3px #0005;background:linear-gradient(145deg,#9e6e9d,#ffe4f6,#b878a7);background-clip:text;-webkit-text-fill-color:transparent}
+  .material-ejemplo.mdf{color:#d79eb1;text-shadow:1px 1px #a56c81,2px 2px 3px #0003}
+  .colores-material{gap:10px;align-items:start}
+  .color-eleccion{border:2px solid transparent;border-radius:12px;background:#fff;padding:8px 5px;min-width:66px;cursor:pointer;font-family:inherit;font-size:.75rem;color:#4a4050;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .color-eleccion .color{display:block;cursor:pointer;flex-shrink:0}
+  .color-eleccion.sel{border-color:var(--marca);background:#fbf0fd}
+  .color-eleccion.sel .color{box-shadow:0 0 0 2px var(--marca-osc)}
+  .color-eleccion:focus-visible,.material-op:focus-visible{outline:3px solid var(--turquesa);outline-offset:2px}
+  @media(max-width:520px){.color-eleccion{min-width:60px}}
 </style>
 </head>
 <body>
@@ -337,7 +363,7 @@ footer{text-align:center;padding:30px 10px;font-size:.8rem;color:#a0939a}
         <label class="otro-color">Otro color: <input type="color" id="colorLibre" value="#f9e1e8"></label>
         <div class="aviso-oscuro" id="avisoOscuro">Este color es oscuro: los textos pueden leerse con dificultad. Te recomendamos un tono claro.</div>
       </div></div>
-    <div class="paso"><h2><span class="num">4</span> Color de las letras</h2><p>Las letras e iconos van en relieve con este color.</p><div class="colores" id="colores"></div></div>
+    <div class="paso"><h2><span class="num">4</span> Elige el acabado de las letras</h2><p>Elige el material y luego su color. Mira cómo cambia el relieve de las letras y los iconos en tu cuadrito.</p><div class="opciones" id="materiales" aria-label="Material de las letras"></div><p class="subtitulo-color">Ahora elige el color</p><div class="colores colores-material" id="colores"></div><p class="nota-material">Vista previa ilustrativa: los reflejos y tonos pueden variar según la luz y el material real.</p></div>
     <div class="paso"><h2><span class="num">5</span> Elige el marco</h2><p>&nbsp;</p><div class="opciones" id="marcos"></div></div>
       <div class="paso"><h2><span class="num">6</span> Elige el tamaño de tu cuadrito</h2>
         <p>Elige el tamaño que prefieras. Puedes cambiarlo mientras diseñas.</p>
@@ -487,11 +513,25 @@ const CONFIG = {
     {nombre:"Lila",hex:"#ece4f6"},{nombre:"Menta",hex:"#dff1e8"},{nombre:"Amarillo suave",hex:"#fbf3d9"},
     {nombre:"Durazno",hex:"#fbe5d6"},{nombre:"Gris perla",hex:"#eeeeee"}
   ],
-  colores: [
-    {id:"rosa",hex:"#e8a6bb"},{id:"azul",hex:"#0404e2"},
-    {id:"negro",hex:"#3a3a3a"},{id:"dorado",hex:"#c9a24a"},
-    {id:"plateado",hex:"#bfc5ce"}
-  ],
+    materiales: [
+      {id:"acrilico",nombre:"Acrílico",descripcion:"Brillante, con reflejos y relieve"},
+      {id:"mdf",nombre:"MDF",descripcion:"Mate, suave y artesanal"}
+    ],
+    coloresPorMaterial: {
+      acrilico:[
+        {id:"rosa",nombre:"Rosa",hex:"#e8a6bb"},
+        {id:"plateado",nombre:"Plateado",hex:"#bfc5ce"},
+        {id:"dorado",nombre:"Dorado",hex:"#c9a24a"},
+        {id:"azul",nombre:"Azul",hex:"#2466b5"},
+        {id:"negro",nombre:"Negro",hex:"#303035"}
+      ],
+      mdf:[
+        {id:"rosa",nombre:"Rosa",hex:"#e9a9bc"},
+        {id:"azul-bebe",nombre:"Azul bebé",hex:"#a8cde6"},
+        {id:"lila",nombre:"Lila",hex:"#bca6d8"},
+        {id:"verde-menta",nombre:"Verde menta",hex:"#a4cfb9"}
+      ]
+    },
   mano: "img/3d/mano.png",
   pie:  "img/3d/pie.png",
 
@@ -533,7 +573,7 @@ const $=id=>document.getElementById(id);
 const fmt=n=>"$"+n.toLocaleString("es-CO");
 const MESES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 const DIAS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
-const st={animal:CONFIG.animales[0],fondo:CONFIG.fondos[0],fondoColor:CONFIG.coloresFondo[1],color:null,marco:CONFIG.marcos[0],tamano:"grande",con3d:true,rec:{}};
+const st={animal:CONFIG.animales[0],fondo:CONFIG.fondos[0],fondoColor:CONFIG.coloresFondo[1],material:"acrilico",color:null,marco:CONFIG.marcos[0],tamano:"grande",con3d:true,rec:{}};
 /* Código persistente para no fragmentar una personalización al recargar. */
 const RECOVERY_KEY="fr_recuperacion_v1";
 const RECOVERY_FIELDS=["nombre","apellido","fecha","hora","lugar","peso","talla","rh","modoPapas","mama","papa","ajustes","cliente","celular","email","direccion","ciudad"];
@@ -595,7 +635,7 @@ function galeria(cont,items,key,mini){
     d.className="item"+(st[key]===it?" sel":"");
     d.innerHTML=mini(it)+`<span>${it.nombre}</span>`;
     d.onclick=()=>{st[key]=it;
-      if(key==="animal"){st.color=CONFIG.colores.find(c=>c.id===it.color)||st.color;pintarColores();}
+      if(key==="animal"){const sugerido=CONFIG.coloresPorMaterial[st.material].find(c=>c.id===it.color);if(sugerido)st.color=sugerido;pintarColores();}
       galeria(cont,items,key,mini);actualizar();};
     cont.appendChild(d);
   });
@@ -604,12 +644,30 @@ const miniAnimal=a=>`<div class="mini">${imgOr(a.img,a.emoji)}</div>`;
 const miniFondo=f=>f.solido
   ? `<div class="mini" style="background:conic-gradient(${CONFIG.coloresFondo.map(c=>c.hex).join(",")},${CONFIG.coloresFondo[0].hex});box-shadow:inset 0 0 0 1px #eee"></div>`
   : `<div class="mini" style="background:${f.css}"><img src="${ver(f.img)}" style="object-fit:cover" onerror="this.remove()"></div>`;
-function pintarColores(){
-  const c=$("colores");c.innerHTML="";
-  CONFIG.colores.forEach(co=>{const d=document.createElement("div");
-    d.className="color"+(st.color===co?" sel":"");d.style.background=co.id==="dorado"?"linear-gradient(135deg,#b88b35 0%,#f2d580 18%,#fffbe7 35%,#c99b41 49%,#fff4bd 62%,#e2b85d 78%,#ad802f 100%)":co.id==="plateado"?"linear-gradient(135deg,#56616e 0%,#a9b2bd 18%,#f0f3f6 35%,#737e8b 49%,#d7dfe7 62%,#929eac 78%,#535e6c 100%)":co.hex;d.title=co.id==="dorado"?"Dorado espejo (simulación)":co.id==="plateado"?"Plateado espejo (simulación)":co.id;
-    d.onclick=()=>{st.color=co;pintarColores();actualizar();};c.appendChild(d);});
-}
+  function pintarMateriales(){
+    const c=$("materiales");c.innerHTML="";
+    CONFIG.materiales.forEach(m=>{
+      const d=document.createElement("button");d.type="button";
+      d.className="op material-op"+(st.material===m.id?" sel":"");
+      d.setAttribute("aria-pressed",String(st.material===m.id));
+      d.innerHTML=`<span class="material-ejemplo ${m.id}">Aa</span><b>${m.nombre}</b><small>${m.descripcion}</small>`;
+      d.onclick=()=>{if(st.material===m.id)return;st.material=m.id;
+        st.color=CONFIG.coloresPorMaterial[m.id].find(c=>c.id===st.color?.id)||CONFIG.coloresPorMaterial[m.id][0];
+        pintarMateriales();pintarColores();actualizar();};c.appendChild(d);
+    });
+  }
+  function pintarColores(){
+    const c=$("colores");c.innerHTML="";
+    CONFIG.coloresPorMaterial[st.material].forEach(co=>{
+      const d=document.createElement("button");d.type="button";
+      d.className="color-eleccion"+(st.color===co?" sel":"");
+      d.setAttribute("aria-label",co.nombre);d.setAttribute("aria-pressed",String(st.color===co));
+      const muestra=document.createElement("span");muestra.className="color color-muestra";
+      muestra.style.background=st.material==="acrilico"&&co.id==="dorado"?"linear-gradient(135deg,#9a681e,#f6df9a 32%,#fff9e1 44%,#b88430 70%,#f4d77b)":st.material==="acrilico"&&co.id==="plateado"?"linear-gradient(135deg,#687786,#eef4fa 35%,#fff 46%,#778595 75%,#c4d1dc)":co.hex;
+      const label=document.createElement("span");label.textContent=co.nombre;
+      d.append(muestra,label);d.onclick=()=>{st.color=co;pintarColores();actualizar();};c.appendChild(d);
+    });
+  }
 function pintarColoresFondo(){
   const c=$("coloresFondo");c.innerHTML="";
   CONFIG.coloresFondo.forEach(co=>{const d=document.createElement("div");
@@ -723,8 +781,16 @@ let animalPintado=null;
 function actualizar(){
   programarGuardado();
   document.documentElement.style.setProperty("--acento",st.color.hex);
-  document.documentElement.classList.toggle("dorado-espejo",st.color.id==="dorado");
-  document.documentElement.classList.toggle("plateado-espejo",st.color.id==="plateado");
+    document.documentElement.classList.toggle("dorado-espejo",st.material==="acrilico"&&st.color.id==="dorado");
+    document.documentElement.classList.toggle("plateado-espejo",st.material==="acrilico"&&st.color.id==="plateado");
+    document.documentElement.classList.toggle("material-acrilico",st.material==="acrilico");
+    document.documentElement.classList.toggle("material-mdf",st.material==="mdf");
+    const rgb=st.color.hex.slice(1).match(/.{2}/g).map(h=>parseInt(h,16));
+    const claro=rgb.map(x=>Math.round(x+(255-x)*.45));
+    const oscuro=rgb.map(x=>Math.round(x*.63));
+    document.documentElement.style.setProperty("--acabado-claro",`rgb(${claro.join(",")})`);
+    document.documentElement.style.setProperty("--acabado-oscuro",`rgb(${oscuro.join(",")})`);
+    document.documentElement.style.setProperty("--acabado-base",st.color.hex);
   pintarFondo();pintarRecuerdos();
   if(animalPintado!==st.animal){$("personaje").innerHTML=imgOr(st.animal.img,st.animal.emoji);animalPintado=st.animal;}
   $("pNombre").textContent=v("nombre")||"Tu bebé";            ajustar($("pNombre"),st.tamano==="mediano"?9:8,st.tamano==="mediano"?15:13,5);
@@ -1009,7 +1075,7 @@ function datosPedido(estado){
     datos:{ nombre:v("nombre"), apellidos:v("apellido"), fecha:v("fecha"), dia:$("pDia").textContent,
             hora:v("hora"), lugar:v("lugar"), peso:v("peso"), talla:v("talla"), rh:v("rh"),
             papas:$("pPapas").textContent, personaje:st.animal.nombre, fondo:textoFondo(),
-            color_letras:st.color.id, marco:st.marco.nombre, tamano:st.tamano, medidas:`${TAMANOS[st.tamano].ancho} x ${TAMANOS[st.tamano].alto} cm`, recuerdos:textoRec(), ajustes_solicitados:v("ajustes"), reserva:50000, saldo:total()-50000, modalidad:"Reserva, aprobación del diseño definitivo y saldo antes del despacho" },
+            color_letras:st.color.id, material_letras:st.material, marco:st.marco.nombre, tamano:st.tamano, medidas:`${TAMANOS[st.tamano].ancho} x ${TAMANOS[st.tamano].alto} cm`, recuerdos:textoRec(), ajustes_solicitados:v("ajustes"), reserva:50000, saldo:total()-50000, modalidad:"Reserva, aprobación del diseño definitivo y saldo antes del despacho" },
     fotos:Object.fromEntries(Object.entries(fotos).filter(([k,f])=>f.ruta&&(k==="bebe"||k==="diseno"||st.con3d)).map(([k,f])=>[k,f.ruta]))
   };
 }
@@ -1193,7 +1259,7 @@ const recoveryInputs=()=>Object.fromEntries(RECOVERY_FIELDS.map(id=>[id,v(id)]))
 function recoverySnapshot(){
   return {version:1,codigo:codigoActual,token:RECOVERY_TOKEN,actualizado:new Date().toISOString(),
     campos:recoveryInputs(),elecciones:{animal:st.animal.id,fondo:st.fondo.id,
-      fondoColor:st.fondoColor.hex,color:st.color.id,marco:st.marco.id,tamano:st.tamano,
+      fondoColor:st.fondoColor.hex,color:st.color.id,material:st.material,marco:st.marco.id,tamano:st.tamano,
       con3d:st.con3d,rec:Object.fromEntries(Object.entries(st.rec).map(([k,r])=>[k,r.variante?.id||true]))},
     fotos:Object.fromEntries(["bebe","mano","pie"].filter(k=>fotos[k]?.ruta).map(k=>[k,fotos[k].ruta]))};
 }
@@ -1225,7 +1291,8 @@ async function restaurarSnapshot(snap){
     const o=snap.elecciones;
     st.animal=elegirPorId(CONFIG.animales,o.animal)||st.animal;
     st.fondo=elegirPorId(CONFIG.fondos,o.fondo)||st.fondo;
-    st.color=elegirPorId(CONFIG.colores,o.color)||st.color;
+      st.material=o.material==="mdf"?"mdf":"acrilico";
+      st.color=elegirPorId(CONFIG.coloresPorMaterial[st.material],o.color)||CONFIG.coloresPorMaterial[st.material][0];
     st.marco=elegirPorId(CONFIG.marcos,o.marco)||st.marco;
     st.fondoColor=CONFIG.coloresFondo.find(x=>x.hex===o.fondoColor)||{nombre:"Personalizado",hex:o.fondoColor||"#ffffff"};
     st.tamano=o.tamano==="mediano"?"mediano":"grande";st.con3d=!!o.con3d;st.rec={};
@@ -1236,7 +1303,7 @@ async function restaurarSnapshot(snap){
     animalPintado=null;fondoPintado=null;
     galeria($("animales"),CONFIG.animales,"animal",miniAnimal);
     galeria($("fondos"),CONFIG.fondos,"fondo",miniFondo);
-    pintarColores();pintarColoresFondo();pintarMarco();pintar3D();pintarListaRec();actualizar();
+        pintarMateriales();pintarColores();pintarColoresFondo();pintarMarco();pintar3D();pintarListaRec();actualizar();
     for(const [clave,ruta] of Object.entries(snap.fotos||{})){
       if(!["bebe","mano","pie"].includes(clave)||!ruta)continue;
       /* Solo una URL firmada temporal permite mostrar un archivo privado. */
@@ -1283,7 +1350,7 @@ async function iniciarRecuperacion(){
 RECOVERY_FIELDS.forEach(id=>{document.addEventListener("input",e=>{if(e.target?.id===id)programarGuardado();});});
 
 /* init */
-st.color=CONFIG.colores.find(c=>c.id===st.animal.color);
+  st.color=CONFIG.coloresPorMaterial[st.material].find(c=>c.id===st.animal.color)||CONFIG.coloresPorMaterial[st.material][0];
 $("pMano").innerHTML=imgOr(CONFIG.mano,'<div class="ph3d"></div>');
 $("pPie").innerHTML=imgOr(CONFIG.pie,'<div class="ph3d"></div>');
 $("thMano").innerHTML=imgOr(CONFIG.guia.mano.bien,"✋");
@@ -1293,8 +1360,8 @@ document.querySelectorAll("input:not([type=file]):not([type=checkbox]):not([type
   ["cliente","email","nombre"].forEach(id=>{const el=$(id);if(el){el.addEventListener("input",()=>sincronizarBrevo("diseno_preparado"));el.addEventListener("change",()=>sincronizarBrevo("diseno_preparado"));el.addEventListener("blur",()=>sincronizarBrevo("diseno_preparado"));}});
 galeria($("animales"),CONFIG.animales,"animal",miniAnimal);
 galeria($("fondos"),CONFIG.fondos,"fondo",miniFondo);
-pintarColores();pintarColoresFondo();
-opciones($("marcos"),CONFIG.marcos,"marco",m=>`<span class="muestra" style="background:${m.base}"></span><b>${m.nombre}</b>`,pintarMarco);
+  pintarMateriales();pintarColores();pintarColoresFondo();
+  opciones($("marcos"),CONFIG.marcos,"marco",m=>`<span class="muestra" style="background:${m.base}"></span><b>${m.nombre}</b>`,pintarMarco);
 pintarMarco();pintar3D();pintarListaRec();actualizar();
 window.frRecuperacionLista=iniciarRecuperacion().catch(e=>{
   console.warn("No se pudo iniciar la recuperación",e);
