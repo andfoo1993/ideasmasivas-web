@@ -339,9 +339,30 @@ footer{text-align:center;padding:30px 10px;font-size:.8rem;color:#a0939a}
   fill:currentColor!important;
   filter:drop-shadow(.06cqw .07cqw 0 var(--acabado-oscuro)) drop-shadow(.12cqw .14cqw .09cqw rgba(37,29,37,.26))!important;
 }
+
+/* Vista de material: fotos en los botones Acrílico y MDF. */
+.material-op{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px!important}
+.material-foto{width:100%;height:96px;object-fit:cover;display:block;border-radius:9px;background:#f5eff5}
+.sin-imagen-material::before{content:"Foto de ejemplo";display:grid;place-items:center;width:100%;height:96px;background:#f5eff5;color:#77677d;font-size:.75rem;border-radius:9px}
+@media(max-width:520px){.material-foto,.sin-imagen-material::before{height:75px}}
+/* Acrílico: color difuminado en el interior de cada letra, con sombreado ligero.
+   Solo afecta el relieve, sin duplicar letras ni modificar geometría. */
+.material-acrilico #lienzo .relieve{
+  background:linear-gradient(155deg,var(--acabado-oscuro) 0%,var(--acabado-base) 23%,var(--acabado-claro) 42%,var(--acabado-base) 65%,var(--acabado-oscuro) 100%)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;
+  color:transparent!important;-webkit-text-fill-color:transparent!important;
+  filter:drop-shadow(.07cqw .09cqw .06cqw rgba(37,29,37,.22))!important;
+  text-shadow:none!important;overflow:visible!important;
+}
+.material-acrilico #lienzo .dato svg.ico{
+  fill:url(#frDifuminadoAcrilico)!important;
+  color:var(--acabado-base)!important;
+  filter:drop-shadow(.08cqw .09cqw .06cqw rgba(37,29,37,.25))!important;
+}
 </style>
 </head>
 <body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs><linearGradient id="frDifuminadoAcrilico" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" id="frGradOscuro1" stop-color="#91566c"/><stop offset="40%" id="frGradClaro" stop-color="#f4d4df"/><stop offset="68%" id="frGradBase" stop-color="#e8a6bb"/><stop offset="100%" id="frGradOscuro2" stop-color="#91566c"/></linearGradient></defs></svg>
 <header>
   <div id="logoBox"><h1>Familia Real</h1></div>
   <p>Crea un diseño preliminar del cuadrito de tu bebé y descubre cómo guardar sus primeros recuerdos para siempre.</p>
@@ -696,7 +717,10 @@ const miniFondo=f=>f.solido
       const d=document.createElement("button");d.type="button";
       d.className="op material-op"+(st.material===m.id?" sel":"");
       d.setAttribute("aria-pressed",String(st.material===m.id));
-      d.innerHTML=`<b>${m.nombre}</b>`;
+      const fotoMaterial=ver(`img/acabados/material-${m.id}.jpg`);
+        d.innerHTML=`<img class="material-foto" src="${fotoMaterial}" alt="Ejemplo de ${m.nombre}" loading="lazy"><b>${m.nombre}</b>`;
+        const imagen=d.querySelector(".material-foto");
+        imagen.onerror=()=>{imagen.style.display="none";d.classList.add("sin-imagen-material");};
       d.onclick=()=>{if(st.material===m.id)return;st.material=m.id;
         st.color=CONFIG.coloresPorMaterial[m.id].find(c=>c.id===st.color?.id)||CONFIG.coloresPorMaterial[m.id][0];
         pintarMateriales();pintarColores();actualizar();};c.appendChild(d);
@@ -843,6 +867,9 @@ function actualizar(){
     document.documentElement.style.setProperty("--acabado-claro",`rgb(${claro.join(",")})`);
     document.documentElement.style.setProperty("--acabado-oscuro",`rgb(${oscuro.join(",")})`);
     document.documentElement.style.setProperty("--acabado-base",st.color.hex);
+      // Misma transición de color para los iconos SVG, sin alterar su tamaño.
+      const gradStops=[["frGradOscuro1",oscuro],["frGradClaro",claro],["frGradBase",rgb],["frGradOscuro2",oscuro]];
+      gradStops.forEach(([id,c])=>{const el=$(id);if(el)el.setAttribute("stop-color",`rgb(${c.join(",")})`);});
   pintarFondo();pintarRecuerdos();
   if(animalPintado!==st.animal){$("personaje").innerHTML=imgOr(st.animal.img,st.animal.emoji);animalPintado=st.animal;}
   $("pNombre").textContent=v("nombre")||"Tu bebé";            ajustar($("pNombre"),st.tamano==="mediano"?9:8,st.tamano==="mediano"?15:13,5);
