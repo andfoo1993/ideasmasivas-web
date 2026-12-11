@@ -359,6 +359,20 @@ footer{text-align:center;padding:30px 10px;font-size:.8rem;color:#a0939a}
   color:var(--acabado-base)!important;
   filter:drop-shadow(.08cqw .09cqw .06cqw rgba(37,29,37,.25))!important;
 }
+
+/* Corrección localizada del recorte de glifos con background-clip:text.
+   El degradado necesita una caja de texto con espacio para ascendentes,
+   descendentes y el ancho real de la fecha/nombre. Solo acrílico. */
+.material-acrilico #lienzo .t-nombre.relieve,
+.material-acrilico #lienzo .t-fecha.relieve{
+  left:50%!important;right:auto!important;
+  width:max-content!important;max-width:none!important;
+  transform:translateX(-50%);
+  line-height:1.32!important;
+  padding:.12em .10em .20em!important;
+  box-sizing:content-box!important;
+  overflow:visible!important;
+}
 </style>
 </head>
 <body>
