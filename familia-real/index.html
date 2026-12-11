@@ -359,6 +359,12 @@ footer{text-align:center;padding:30px 10px;font-size:.8rem;color:#a0939a}
   color:var(--acabado-base)!important;
   filter:drop-shadow(.08cqw .09cqw .06cqw rgba(37,29,37,.25))!important;
 }
+
+/* Solo nombre y fecha: espacio para trazos inferiores del degradado acrílico. */
+#lienzo .t-nombre{top:1.7%;line-height:1.22;padding-bottom:.18em;box-sizing:content-box}
+#lienzo .t-fecha{line-height:1.18;padding-bottom:.16em;box-sizing:content-box}
+/* La fecha dispone de un ancho mayor sin cambiar su centro ni el resto del diseño. */
+#lienzo .t-fecha{left:14%;right:14%}
 </style>
 </head>
 <body>
@@ -849,6 +855,25 @@ function ajustar(el,base,largo,min){
   el.style.fontSize=f+"cqw";
 }
 
+/* Ajusta la fecha por el ancho real de los glifos, no por cantidad de caracteres.
+   Respeta la fuente original y deja un margen para el degradado. */
+function ajustarFechaReal(){
+  const el=$("pFecha"), marco=$("lienzo");
+  if(!el||!marco)return;
+  const base=st.tamano==="mediano"?5.8:5;
+  const ancho=marco.getBoundingClientRect().width;
+  if(ancho<=0){ajustar(el,base,22,3.6);return;}
+  const medir=document.createElement("canvas").getContext("2d");
+  const estilo=getComputedStyle(el);
+  const maxPx=ancho*base/100;
+  medir.font=`${estilo.fontStyle} ${estilo.fontWeight} ${maxPx}px ${estilo.fontFamily}`;
+  const disponible=ancho*.72*.94;
+  const real=medir.measureText(el.textContent).width;
+  const escala=real>disponible?disponible/real:1;
+  el.style.fontSize=(base*escala)+"cqw";
+}
+if(document.fonts?.ready)document.fonts.ready.then(()=>{if(typeof st!=="undefined")ajustarFechaReal();});
+
 const total=()=>CONFIG.precios[st.tamano][st.con3d?"con3d":"sin3d"];
 function textoRec(){if(st.tamano==="mediano")return "No aplica (cuadrito mediano)";const l=CONFIG.recuerdos.filter(r=>st.rec[r.id]).map(r=>st.rec[r.id].variante?`${r.nombre} (${st.rec[r.id].variante.nombre})`:r.nombre);return l.length?l.join(", "):"Ninguno";}
 
@@ -877,7 +902,7 @@ function actualizar(){
   if(v("fecha")){const[a,m,d]=v("fecha").split("-").map(Number);const dt=new Date(a,m-1,d);
     $("pDia").textContent="Nací el "+DIAS[dt.getDay()];$("pFecha").textContent=`${d} de ${MESES[m-1]} de ${a}`;}
   else{$("pDia").textContent="Nací el ...";$("pFecha").textContent="dd de mes de aaaa";}
-  ajustar($("pFecha"),st.tamano==="mediano"?5.8:5,22,3.6);
+  ajustarFechaReal();
   $("pLugar").textContent=v("lugar")?"En "+v("lugar").replace(/^en\s+/i,""):"En la clínica ...";
   ajustar($("pLugar"),3.5,29,2.4);
   if(v("hora")){let[h,mi]=v("hora").split(":").map(Number);$("pHora").textContent=`${h%12||12}:${String(mi).padStart(2,"0")}`;$("pAmPm").textContent=h>=12?"pm":"am";}
