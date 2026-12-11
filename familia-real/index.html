@@ -321,9 +321,39 @@ footer{text-align:center;padding:30px 10px;font-size:.8rem;color:#a0939a}
   .relieve{overflow:visible!important;paint-order:stroke fill;}
   .material-acrilico .dato .ico{filter:drop-shadow(.06cqw .06cqw 0 var(--acabado-oscuro)) drop-shadow(.14cqw .17cqw .09cqw #0004)}
   .material-mdf .dato .ico{filter:drop-shadow(.08cqw .09cqw 0 var(--acabado-oscuro)) drop-shadow(.13cqw .14cqw .07cqw #0003)}
+
+/* Renderizado de material directamente sobre los glifos existentes.
+   No crea canvas, clones ni texto superpuesto: se conservan las posiciones originales. */
+.material-acrilico .relieve{
+  background:none!important;background-clip:border-box!important;
+  -webkit-text-fill-color:var(--acabado-base)!important;color:var(--acabado-base)!important;
+  text-shadow:none!important;filter:url(#fr-acrilico-real)!important;
+}
+.material-mdf .relieve{
+  background:none!important;background-clip:border-box!important;
+  -webkit-text-fill-color:var(--acabado-base)!important;color:var(--acabado-base)!important;
+  text-shadow:none!important;filter:url(#fr-mdf-real)!important;
+}
+/* El texto sigue en el mismo elemento, sin modificar font-size, line-height ni ancho. */
 </style>
 </head>
 <body>
+<!-- Filtros SVG: material aplicado al glifo original, sin capas de texto desplazadas. -->
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none;overflow:visible">
+ <defs>
+  <filter id="fr-acrilico-real" x="-45%" y="-70%" width="200%" height="250%" color-interpolation-filters="sRGB">
+   <feGaussianBlur in="SourceAlpha" stdDeviation="0.32" result="alpha"/>
+   <feSpecularLighting in="alpha" surfaceScale="2" specularConstant="0.55" specularExponent="18" lighting-color="#ffffff" result="brillo"><fePointLight x="-50" y="-70" z="100"/></feSpecularLighting>
+   <feComposite in="brillo" in2="SourceAlpha" operator="in" result="luz"/>
+   <feBlend in="SourceGraphic" in2="luz" mode="screen" result="cara"/>
+   <feDropShadow in="cara" dx="0.7" dy="1.1" stdDeviation="0.65" flood-color="#3e273c" flood-opacity="0.42"/>
+  </filter>
+  <filter id="fr-mdf-real" x="-40%" y="-60%" width="190%" height="230%" color-interpolation-filters="sRGB">
+   <feDropShadow in="SourceGraphic" dx="0.5" dy="0.8" stdDeviation="0.5" flood-color="#352d35" flood-opacity="0.28"/>
+  </filter>
+ </defs>
+</svg>
+
 <header>
   <div id="logoBox"><h1>Familia Real</h1></div>
   <p>Crea un diseño preliminar del cuadrito de tu bebé y descubre cómo guardar sus primeros recuerdos para siempre.</p>
