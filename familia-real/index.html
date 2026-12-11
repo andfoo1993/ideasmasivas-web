@@ -359,33 +359,6 @@ footer{text-align:center;padding:30px 10px;font-size:.8rem;color:#a0939a}
   color:var(--acabado-base)!important;
   filter:drop-shadow(.08cqw .09cqw .06cqw rgba(37,29,37,.25))!important;
 }
-
-/* Acrílico comparte exactamente la geometría y el pintado del MDF.
-   Se evita background-clip:text, que recortaba los trazos de Lily Script One. */
-.material-acrilico #lienzo .relieve{
-  background:none!important;background-image:none!important;
-  -webkit-background-clip:border-box!important;background-clip:border-box!important;
-  color:var(--acabado-base)!important;-webkit-text-fill-color:var(--acabado-base)!important;
-  filter:none!important;
-  text-shadow:-.025cqw -.025cqw 0 var(--acabado-claro),
-    .06cqw .07cqw 0 var(--acabado-oscuro),
-    .12cqw .15cqw .08cqw rgba(45,27,41,.22)!important;
-  overflow:visible!important;
-}
-
-/* Acrílico: relieve perceptible sobre las letras originales, sin recorte. */
-html.material-acrilico #lienzo .relieve {
-  background:none!important;background-image:none!important;
-  -webkit-background-clip:border-box!important;background-clip:border-box!important;
-  color:var(--acabado-base)!important;-webkit-text-fill-color:var(--acabado-base)!important;
-  -webkit-text-stroke:.65px var(--acabado-oscuro)!important;
-  text-shadow:1px 1px 0 var(--acabado-claro),2px 2px 0 var(--acabado-oscuro),3px 3px 2px rgba(40,28,40,.38)!important;
-  filter:drop-shadow(1px 2px 1px rgba(40,28,40,.25))!important;
-  overflow:visible!important;
-}
-html.material-acrilico #lienzo .dato svg.ico{
-  filter:drop-shadow(1px 1px 0 var(--acabado-oscuro)) drop-shadow(2px 2px 2px rgba(40,28,40,.38))!important;
-}
 </style>
 </head>
 <body>
