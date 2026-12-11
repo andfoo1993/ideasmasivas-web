@@ -321,6 +321,24 @@ footer{text-align:center;padding:30px 10px;font-size:.8rem;color:#a0939a}
   .relieve{overflow:visible!important;paint-order:stroke fill;}
   .material-acrilico .dato .ico{filter:drop-shadow(.06cqw .06cqw 0 var(--acabado-oscuro)) drop-shadow(.14cqw .17cqw .09cqw #0004)}
   .material-mdf .dato .ico{filter:drop-shadow(.08cqw .09cqw 0 var(--acabado-oscuro)) drop-shadow(.13cqw .14cqw .07cqw #0003)}
+
+/* Ajuste solicitado: acrílico en silueta, sin renderizadores ni duplicación. */
+.material-acrilico .relieve{
+  background:none!important;background-image:none!important;
+  -webkit-background-clip:border-box!important;background-clip:border-box!important;
+  color:var(--acabado-base)!important;-webkit-text-fill-color:var(--acabado-base)!important;
+  filter:none!important;
+  text-shadow:.055cqw .06cqw 0 var(--acabado-oscuro),.12cqw .14cqw .10cqw rgba(45,32,42,.25)!important;
+}
+.material-acrilico .dato .ico{color:var(--acabado-base);filter:drop-shadow(.06cqw .08cqw .08cqw rgba(45,32,42,.3))}
+/* Fotografía de ejemplo para elegir material. Si no existe, se ve un recuadro neutro. */
+.material-op{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:130px;padding:10px!important}
+.material-op .material-foto{width:100%;height:96px;object-fit:cover;border-radius:9px;background:#f5eff5;display:block}
+.material-op .material-foto-fallback{height:96px;width:100%;border-radius:9px;background:#f5eff5;display:flex;align-items:center;justify-content:center;color:#73657b;font-size:.75rem}
+@media(max-width:520px){.material-op .material-foto,.material-op .material-foto-fallback{height:78px}}
+
+/* Corazón RH plateado como en la referencia 🩶. */
+.d-rh .ico{color:#b9c3cc!important;fill:#b9c3cc!important;filter:drop-shadow(.07cqw .08cqw .06cqw rgba(55,65,75,.24))!important}
 </style>
 </head>
 <body>
@@ -678,7 +696,7 @@ const miniFondo=f=>f.solido
       const d=document.createElement("button");d.type="button";
       d.className="op material-op"+(st.material===m.id?" sel":"");
       d.setAttribute("aria-pressed",String(st.material===m.id));
-      d.innerHTML=`<b>${m.nombre}</b>`;
+      d.innerHTML=`<img class="material-foto" src="${ver(`img/acabados/material-${m.id}.jpg`)}" alt="Ejemplo de acabado ${m.nombre}" onerror="this.outerHTML='<span class=&quot;material-foto-fallback&quot;>Imagen de ejemplo</span>'"><b>${m.nombre}</b>`;
       d.onclick=()=>{if(st.material===m.id)return;st.material=m.id;
         st.color=CONFIG.coloresPorMaterial[m.id].find(c=>c.id===st.color?.id)||CONFIG.coloresPorMaterial[m.id][0];
         pintarMateriales();pintarColores();actualizar();};c.appendChild(d);
